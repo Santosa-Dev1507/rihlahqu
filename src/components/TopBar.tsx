@@ -1,0 +1,73 @@
+import { Coins, Languages, BookOpen, UserCheck } from 'lucide-react';
+import type { StudentProfile } from '../types/quran';
+
+interface TopBarProps {
+  profile: StudentProfile;
+  showLatin: boolean;
+  showArti: boolean;
+  onToggleLatin: () => void;
+  onToggleArti: () => void;
+  onOpenProfileModal: () => void;
+}
+
+export function TopBar({
+  profile,
+  showLatin,
+  showArti,
+  onToggleLatin,
+  onToggleArti,
+  onOpenProfileModal,
+}: TopBarProps) {
+  return (
+    <header className="sticky top-0 z-30 border-b border-amber-500/20 bg-[#0a1628]/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <button
+          type="button"
+          onClick={onOpenProfileModal}
+          className="interactive-card flex min-h-[44px] items-center gap-2.5 rounded-xl border border-amber-500/30 bg-[#101e36] px-3.5 py-2 text-left hover:border-amber-400/60"
+        >
+          <UserCheck className="h-5 w-5 shrink-0 text-amber-400" />
+          <div>
+            <div className="text-sm font-bold text-amber-100 leading-tight">{profile.name}</div>
+            <div className="text-sm text-slate-400 leading-tight">Kelas {profile.classNum}</div>
+          </div>
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleLatin}
+            aria-pressed={showLatin}
+            className={`interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
+              showLatin
+                ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                : 'border-white/10 bg-[#101e36] text-slate-400'
+            }`}
+          >
+            <Languages className="h-4 w-4" />
+            <span className="hidden sm:inline">Latin</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleArti}
+            aria-pressed={showArti}
+            className={`interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
+              showArti
+                ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                : 'border-white/10 bg-[#101e36] text-slate-400'
+            }`}
+          >
+            <BookOpen className="h-4 w-4" />
+            <span className="hidden sm:inline">Arti</span>
+          </button>
+
+          <div className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-500/35 bg-[#101e36] px-3.5 py-2 text-sm font-bold text-amber-300">
+            <Coins className="h-4 w-4" />
+            <span>{profile.points}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

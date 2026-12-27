@@ -1,0 +1,88 @@
+import type { StudentProfile } from '../types/quran';
+
+const PROFILE_KEY = 'espema_active_profile';
+const PROFILES_LIST_KEY = 'espema_profiles_list';
+const DAYS_PREFIX = 'espema_days_';
+const MISTAKES_PREFIX = 'espema_mistakes_';
+const LAST_PREFIX = 'espema_last_';
+
+export function getActiveProfile(): StudentProfile {
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (raw) return JSON.parse(raw) as StudentProfile;
+  } catch {
+    // ignore parse errors
+  }
+  return { name: 'Tamu', classNum: '7A', points: 0 };
+}
+
+export function saveActiveProfile(profile: StudentProfile): void {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  const list = getSavedProfiles().filter((p) => p.name !== profile.name);
+  list.unshift(profile);
+  localStorage.setItem(PROFILES_LIST_KEY, JSON.stringify(list.slice(0, 8)));
+}
+
+export function getSavedProfiles(): StudentProfile[] {
+  try {
+    const raw = localStorage.getItem(PROFILES_LIST_KEY);
+    if (raw) return JSON.parse(raw) as StudentProfile[];
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function recordStudyDay(name: string): void {
+  const today = new Date().toISOString().slice(0, 10);
+  const key = `${DAYS_PREFIX}${name}`;
+  const days: string[] = JSON.parse(localStorage.getItem(key) || '[]');
+  if (!days.includes(today)) {
+    days.push(today);
+    localStorage.setItem(key, JSON.stringify(days.slice(-30)));
+  }
+}
+
+export function getStudyDays(name: string): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(`${DAYS_PREFIX}${name}`) || '[]') as string[];
+  } catch {
+    return [];
+  }
+}
+
+export function recordMistake(name: string, verseKey: string): void {
+  const key = `${MISTAKES_PREFIX}${name}`;
+  const map: Record<string, number> = JSON.parse(localStorage.getItem(key) || '{}');
+  map[verseKey] = (map[verseKey] || 0) + 1;
+  localStorage.setItem(key, JSON.stringify(map));
+}
+
+export function getTopMistake(name: string): { verseKey: string; count: number } | null {
+  try {
+    const map: Record<string, number> = JSON.parse(
+      localStorage.getItem(`${MISTAKES_PREFIX}${name}`) || '{}'
+    );
+    const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+    if (entries.length > 0) return { verseKey: entries[0][0], count: entries[0][1] };
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function saveLastPlayed(name: string, verseKey: string, verseName: string): void {
+  localStorage.setItem(
+    `${LAST_PREFIX}${name}`,
+    JSON.stringify({ verseKey, verseName, timestamp: Date.now() })
+  );
+}
+
+export function getLastPlayed(name: string): { verseKey: string; verseName: string } | null {
+  try {
+    const raw = localStorage.getItem(`${LAST_PREFIX}${name}`);
+    return raw ? (JSON.parse(raw) as { verseKey: string; verseName: string }) : null;
+  } catch {
+    return null;
+  }
+}

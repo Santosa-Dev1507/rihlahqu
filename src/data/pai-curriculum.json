@@ -1,0 +1,1039 @@
+{
+  "DATA_AYAT": {
+    "albaqarah285": {
+      "id": "albaqarah285",
+      "nama": "QS. Al-Baqarah : 285",
+      "kelas": [
+        "7"
+      ],
+      "surah": 2,
+      "ayah": 285,
+      "makro": [
+        {
+          "arab": "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ",
+          "terjemahan": "Rasul (Muhammad) beriman kepada apa yang diturunkan kepadanya dari Tuhannya",
+          "transliterasi": "Aamanar rasuulu bimaa unzila ilaihi mir rabbih",
+          "mikro": [
+            "آمَنَ",
+            "الرَّسُولُ",
+            "بِمَا أُنزِلَ إِلَيْهِ",
+            "مِن رَّبِّهِ"
+          ],
+          "mikro_translit": [
+            "Aamanar",
+            "rasuulu",
+            "bimaa unzila ilaihi",
+            "mir rabbih"
+          ]
+        },
+        {
+          "arab": "وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ",
+          "terjemahan": "Demikian pula orang-orang mukmin, semua beriman kepada Allah, malaikat-malaikat-Nya, kitab-kitab-Nya dan rasul-rasul-Nya",
+          "transliterasi": "Wal mu'minuun kullun aamana billahi wa malaa-ikatihii wa kutubihii wa rusulih",
+          "mikro": [
+            "وَالْمُؤْمِنُونَ كُلٌّ",
+            "آمَنَ بِاللَّهِ",
+            "وَمَلَائِكَتِهِ",
+            "وَكُتُبِهِ",
+            "وَرُسُلِهِ"
+          ],
+          "mikro_translit": [
+            "Wal mu'minuuna kullun",
+            "aamana billaahi",
+            "wa malaa-ikatihii",
+            "wa kutubihii",
+            "wa rusulih"
+          ]
+        },
+        {
+          "arab": "لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُوا سَمِعْنَا وَأَطَعْنَا",
+          "terjemahan": "Mereka berkata kami tidak membeda-bedakan seorang pun dari rasul-rasul-Nya, dan mereka berkata kami dengar dan kami taat",
+          "transliterasi": "Laa nufarriqu baina ahadim mir rusulih wa qooluu sami'naa wa atha'naa",
+          "mikro": [
+            "لَا نُفَرِّقُ",
+            "بَيْنَ أَحَدٍ مِّن رُّسُلِهِ",
+            "وَقَالُوا",
+            "سَمِعْنَا وَأَطَعْنَا"
+          ],
+          "mikro_translit": [
+            "Laa nufarriqu",
+            "baina ahadim mir rusulih",
+            "wa qooluu",
+            "sami'naa wa atha'naa"
+          ]
+        },
+        {
+          "arab": "غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ",
+          "terjemahan": "Ampunilah kami ya Tuhan kami dan kepada-Mu tempat kami kembali",
+          "transliterasi": "Ghufraanaka rabbanaa wa ilaikal mashiir",
+          "mikro": [
+            "غُفْرَانَكَ رَبَّنَا",
+            "وَإِلَيْكَ",
+            "الْمَصِيرُ"
+          ],
+          "mikro_translit": [
+            "Ghufraanaka rabbanaa",
+            "wa ilaikal",
+            "mashiir"
+          ]
+        }
+      ],
+      "level3": {
+        "kosongkan": [
+          "سَمِعْنَا وَأَطَعْنَا",
+          "الْمَصِيرُ"
+        ],
+        "pengecoh": {
+          "سَمِعْنَا وَأَطَعْنَا": [
+            "سَمِعْنَا وَعَصَيْنَا",
+            "آمَنَّا وَأَطَعْنَا",
+            "قُلْنَا وَسَمِعْنَا"
+          ],
+          "الْمَصِيرُ": [
+            "الْمَصِيبُ",
+            "النَّصِيرُ",
+            "الْكَبِيرُ"
+          ]
+        }
+      },
+      "mufrodat": [
+        {
+          "arab": "آمَنَ",
+          "terjemahan": "Beriman"
+        },
+        {
+          "arab": "الرَّسُولُ",
+          "terjemahan": "Rasul (Muhammad)"
+        },
+        {
+          "arab": "بِمَا أُنزِلَ إِلَيْهِ",
+          "terjemahan": "Kepada apa yang diturunkan kepadanya"
+        },
+        {
+          "arab": "مِن رَّبِّهِ",
+          "terjemahan": "Dari Tuhannya"
+        },
+        {
+          "arab": "وَالْمُؤْمِنُونَ كُلٌّ",
+          "terjemahan": "Demikian pula orang mukmin semua"
+        },
+        {
+          "arab": "آمَنَ بِاللَّهِ",
+          "terjemahan": "Beriman kepada Allah"
+        },
+        {
+          "arab": "وَمَلَائِكَتِهِ",
+          "terjemahan": "Dan malaikat-malaikat-Nya"
+        },
+        {
+          "arab": "وَكُتُبِهِ",
+          "terjemahan": "Dan kitab-kitab-Nya"
+        },
+        {
+          "arab": "وَرُسُلِهِ",
+          "terjemahan": "Dan rasul-rasul-Nya"
+        },
+        {
+          "arab": "لَا نُفَرِّقُ",
+          "terjemahan": "Kami tidak membeda-bedakan"
+        },
+        {
+          "arab": "بَيْنَ أَحَدٍ",
+          "terjemahan": "Antara seorang pun"
+        },
+        {
+          "arab": "سَمِعْنَا وَأَطَعْنَا",
+          "terjemahan": "Kami dengar dan kami taat"
+        },
+        {
+          "arab": "غُفْرَانَكَ رَبَّنَا",
+          "terjemahan": "Ampunilah kami ya Tuhan kami"
+        },
+        {
+          "arab": "الْمَصِيرُ",
+          "terjemahan": "Tempat kembali"
+        }
+      ],
+      "kandungan": "Rasulullah SAW dan orang-orang beriman meyakini seluruh rukun iman (iman kepada Allah, malaikat, kitab-kitab, dan para rasul tanpa membeda-bedakan) serta bersikap Sami'na wa Atha'na (kami dengar dan kami taat)."
+    },
+    "alhujurat15": {
+      "id": "alhujurat15",
+      "nama": "QS. Al-Hujurat : 15",
+      "kelas": [
+        "7"
+      ],
+      "surah": 49,
+      "ayah": 15,
+      "makro": [
+        {
+          "arab": "إِنَّمَا الْمُؤْمِنُونَ الَّذِينَ آمَنُوا بِاللَّهِ وَرَسُولِهِ ثُمَّ لَمْ يَرْتَابُوا",
+          "terjemahan": "Sesungguhnya orang-orang mukmin yang sebenarnya adalah mereka yang beriman kepada Allah dan Rasul-Nya kemudian mereka tidak ragu-ragu",
+          "transliterasi": "Innamal mu'minuunal ladziina aamanuu billaahi wa rasuulihii tsumma lam yartaabuu",
+          "mikro": [
+            "إِنَّمَا الْمُؤْمِنُونَ",
+            "الَّذِينَ آمَنُوا",
+            "بِاللَّهِ وَرَسُولِهِ",
+            "ثُمَّ لَمْ يَرْتَابُوا"
+          ],
+          "mikro_translit": [
+            "Innamal mu'minuunal",
+            "ladziina aamanuu",
+            "billaahi wa rasuulihii",
+            "tsumma lam yartaabuu"
+          ]
+        },
+        {
+          "arab": "وَجَاهَدُوا بِأَمْوَالِهِمْ وَأَنفُسِهِمْ فِي سَبِيلِ اللَّهِ",
+          "terjemahan": "Dan mereka berjihad dengan harta dan jiwanya di jalan Allah",
+          "transliterasi": "Wa jaahaduu bi-amwaalihim wa anfusihim fii sabiilillah",
+          "mikro": [
+            "وَجَاهَدُوا",
+            "بِأَمْوَالِهِمْ",
+            "وَأَنفُسِهِمْ",
+            "فِي سَبِيلِ اللَّهِ"
+          ],
+          "mikro_translit": [
+            "Wa jaahaduu",
+            "bi-amwaalihim",
+            "wa anfusihim",
+            "fii sabiilillaah"
+          ]
+        },
+        {
+          "arab": "أُولَٰئِكَ هُمُ الصَّادِقُونَ",
+          "terjemahan": "Mereka itulah orang-orang yang benar",
+          "transliterasi": "Ulaa-ika humus shaadiquun",
+          "mikro": [
+            "أُولَٰئِكَ",
+            "هُمُ",
+            "الصَّادِقُونَ"
+          ],
+          "mikro_translit": [
+            "Ulaa-ika",
+            "humus",
+            "shaadiquun"
+          ]
+        }
+      ],
+      "level3": {
+        "kosongkan": [
+          "ثُمَّ لَمْ يَرْتَابُوا",
+          "الصَّادِقُونَ"
+        ],
+        "pengecoh": {
+          "ثُمَّ لَمْ يَرْتَابُوا": [
+            "لَمْ يَتُوبُوا",
+            "لَمْ يُجَاهِدُوا",
+            "لَمْ يَشْهَدُوا"
+          ],
+          "الصَّادِقُونَ": [
+            "الْمُؤْمِنُونَ",
+            "الصَّابِرُونَ",
+            "الْفَائِزُونَ"
+          ]
+        }
+      },
+      "mufrodat": [
+        {
+          "arab": "إِنَّمَا الْمُؤْمِنُونَ",
+          "terjemahan": "Hanyalah orang-orang mukmin"
+        },
+        {
+          "arab": "الَّذِينَ آمَنُوا",
+          "terjemahan": "Orang yang beriman"
+        },
+        {
+          "arab": "بِاللَّهِ وَرَسُولِهِ",
+          "terjemahan": "Kepada Allah dan Rasul-Nya"
+        },
+        {
+          "arab": "ثُمَّ لَمْ يَرْتَابُوا",
+          "terjemahan": "Kemudian mereka tidak ragu"
+        },
+        {
+          "arab": "وَجَاهَدُوا",
+          "terjemahan": "Dan mereka berjihad"
+        },
+        {
+          "arab": "بِأَمْوَالِهِمْ",
+          "terjemahan": "Dengan harta mereka"
+        },
+        {
+          "arab": "وَأَنفُسِهِمْ",
+          "terjemahan": "Dan jiwa mereka"
+        },
+        {
+          "arab": "فِي سَبِيلِ اللَّهِ",
+          "terjemahan": "Di jalan Allah"
+        },
+        {
+          "arab": "أُولَٰئِكَ",
+          "terjemahan": "Mereka itulah"
+        },
+        {
+          "arab": "الصَّادِقُونَ",
+          "terjemahan": "Orang-orang yang benar"
+        }
+      ],
+      "kandungan": "Ciri orang mukmin sejati adalah beriman kepada Allah dan Rasul-Nya tanpa keraguan sedikit pun, lalu membuktikan keimanan tersebut dengan berjuang (berjihad) menggunakan harta dan jiwa di jalan Allah."
+    },
+    "albaqarah256": {
+      "id": "albaqarah256",
+      "nama": "QS. Al-Baqarah : 256",
+      "kelas": [
+        "8"
+      ],
+      "surah": 2,
+      "ayah": 256,
+      "makro": [
+        {
+          "arab": "لَا إِكْرَاهَ فِي الدِّينِ",
+          "terjemahan": "Tidak ada paksaan dalam (menganut) agama",
+          "transliterasi": "Laa ikraaha fid diini",
+          "mikro": [
+            "لَا",
+            "إِكْرَاهَ",
+            "فِي الدِّينِ"
+          ],
+          "mikro_translit": [
+            "Laa",
+            "ikraaha",
+            "fid diini"
+          ]
+        },
+        {
+          "arab": "قَد تَّبَيَّنَ الرُّشْدُ مِنَ الْغَيِّ",
+          "terjemahan": "Sesungguhnya telah jelas jalan yang benar daripada jalan yang sesat",
+          "transliterasi": "Qad tabayyanar rusydu minal ghayyi",
+          "mikro": [
+            "قَد تَّبَيَّنَ",
+            "الرُّشْدُ",
+            "مِنَ",
+            "الْغَيِّ"
+          ],
+          "mikro_translit": [
+            "Qad tabayyanar",
+            "rusydu",
+            "minal",
+            "ghayyi"
+          ]
+        },
+        {
+          "arab": "فَمَن يَكْفُرْ بِالطَّاغُوتِ وَيُؤْمِن بِاللَّهِ فَقَدِ اسْتَمْسَكَ بِالْعُرْوَةِ الْوُثْقَىٰ لَا انفِصَامَ لَهَا",
+          "terjemahan": "Barangsiapa ingkar kepada Thaghut dan beriman kepada Allah maka ia telah berpegang kepada tali yang amat kuat yang tidak akan putus",
+          "transliterasi": "Famaiy yakfur bit thaaghuuti wa yu'mim billahi faqadistamsaka bil 'urwatil wutsqaa laa infishaama lahaa",
+          "mikro": [
+            "فَمَن يَكْفُرْ",
+            "بِالطَّاغُوتِ",
+            "وَيُؤْمِن بِاللَّهِ",
+            "فَقَدِ اسْتَمْسَكَ",
+            "بِالْعُرْوَةِ الْوُثْقَىٰ",
+            "لَا انفِصَامَ لَهَا"
+          ],
+          "mikro_translit": [
+            "Famaiy yakfur",
+            "bit thaaghuuti",
+            "wa yu'mim billaahi",
+            "faqadistamsaka",
+            "bil 'urwatil wutsqaa",
+            "laa infishaama lahaa"
+          ]
+        },
+        {
+          "arab": "وَاللَّهُ سَمِيعٌ عَلِيمٌ",
+          "terjemahan": "Dan Allah Maha Mendengar lagi Maha Mengetahui",
+          "transliterasi": "Wallahu samii'un 'aliim",
+          "mikro": [
+            "وَاللَّهُ",
+            "سَمِيعٌ",
+            "عَلِيمٌ"
+          ],
+          "mikro_translit": [
+            "Wallaahu",
+            "samii'un",
+            "'aliim"
+          ]
+        }
+      ],
+      "level3": {
+        "kosongkan": [
+          "لَا انفِصَامَ لَهَا",
+          "عَلِيمٌ"
+        ],
+        "pengecoh": {
+          "لَا انفِصَامَ لَهَا": [
+            "لَا إِكْرَاهَ فِيهَا",
+            "لَا شَكَّ فِيهِ",
+            "لَهَا نُورٌ"
+          ],
+          "عَلِيمٌ": [
+            "حَكِيمٌ",
+            "خَبِيرٌ",
+            "رَحِيمٌ"
+          ]
+        }
+      },
+      "mufrodat": [
+        {
+          "arab": "لَا",
+          "terjemahan": "Tidak ada"
+        },
+        {
+          "arab": "إِكْرَاهَ",
+          "terjemahan": "Paksaan"
+        },
+        {
+          "arab": "فِي الدِّينِ",
+          "terjemahan": "Dalam (menganut) agama"
+        },
+        {
+          "arab": "قَد تَّبَيَّنَ",
+          "terjemahan": "Sesungguhnya telah jelas"
+        },
+        {
+          "arab": "الرُّشْدُ",
+          "terjemahan": "Jalan kebenaran"
+        },
+        {
+          "arab": "مِنَ",
+          "terjemahan": "Daripada"
+        },
+        {
+          "arab": "الْغَيِّ",
+          "terjemahan": "Jalan yang sesat"
+        },
+        {
+          "arab": "فَمَن يَكْفُرْ",
+          "terjemahan": "Barangsiapa ingkar"
+        },
+        {
+          "arab": "بِالطَّاغُوتِ",
+          "terjemahan": "Kepada Thaghut"
+        },
+        {
+          "arab": "وَيُؤْمِن",
+          "terjemahan": "Dan beriman"
+        },
+        {
+          "arab": "بِاللَّهِ",
+          "terjemahan": "Kepada Allah"
+        },
+        {
+          "arab": "فَقَدِ اسْتَمْسَكَ",
+          "terjemahan": "Maka ia telah berpegang"
+        },
+        {
+          "arab": "بِالْعُرْوَةِ الْوُثْقَىٰ",
+          "terjemahan": "Kepada tali yang amat kuat"
+        },
+        {
+          "arab": "لَا انفِصَامَ لَهَا",
+          "terjemahan": "Yang tidak akan putus"
+        },
+        {
+          "arab": "وَاللَّهُ",
+          "terjemahan": "Dan Allah"
+        },
+        {
+          "arab": "سَمِيعٌ",
+          "terjemahan": "Maha Mendengar"
+        },
+        {
+          "arab": "عَلِيمٌ",
+          "terjemahan": "Maha Mengetahui"
+        }
+      ],
+      "kandungan": "Islam menjunjung tinggi kebebasan beragama dan melarang paksaan dalam memeluk agama, karena jalan kebenaran (hidayah) dan kesesatan sudah sangat jelas. Siapa yang beriman kepada Allah, ia berpegang pada tali yang sangat kuat."
+    },
+    "almujadalah11": {
+      "id": "almujadalah11",
+      "nama": "QS. Al-Mujadalah : 11",
+      "kelas": [
+        "9"
+      ],
+      "surah": 58,
+      "ayah": 11,
+      "makro": [
+        {
+          "arab": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟",
+          "terjemahan": "Wahai orang-orang yang beriman",
+          "transliterasi": "Yaa ayyuhal ladziina aamanuu",
+          "mikro": [
+            "يَٰٓأَيُّهَا",
+            "ٱلَّذِينَ",
+            "ءَامَنُوٓا۟"
+          ],
+          "mikro_translit": [
+            "Yaa ayyuhal",
+            "ladziina",
+            "aamanuu"
+          ]
+        },
+        {
+          "arab": "إِذَا قِيلَ لَكُمْ تَفَسَّحُوا۟ فِى ٱلْمَجَٰلِسِ فَٱفْسَحُوا۟ يَفْسَحِ ٱللَّهُ لَكُمْ",
+          "terjemahan": "Apabila dikatakan kepadamu berilah kelapangan di dalam majelis lapangkanlah niscaya Allah akan memberi kelapangan untukmu",
+          "transliterasi": "Idzaa qiila lakum tafassahuu fil majaalisi fafsahuu yafsahillahu lakum",
+          "mikro": [
+            "إِذَا قِيلَ لَكُمْ",
+            "تَفَسَّحُوا۟",
+            "فِى ٱلْمَجَٰلِسِ",
+            "فَٱفْسَحُوا۟",
+            "يَفْسَحِ ٱللَّهُ",
+            "لَكُمْ"
+          ],
+          "mikro_translit": [
+            "Idzaa qiila lakum",
+            "tafassahuu",
+            "fil majaalisi",
+            "fafsahuu",
+            "yafsahillaahu",
+            "lakum"
+          ]
+        },
+        {
+          "arab": "وَإِذَا قِيلَ ٱنشُزُوا۟ فَٱنشُزُوا۟",
+          "terjemahan": "Dan apabila dikatakan berdirilah maka berdirilah",
+          "transliterasi": "Wa idzaa qiilanszuzuu fanszuzuu",
+          "mikro": [
+            "وَإِذَا قِيلَ",
+            "ٱنشُزُوا۟",
+            "فَٱنشُزُوا۟"
+          ],
+          "mikro_translit": [
+            "Wa idzaa qiila",
+            "ansyuzuu",
+            "fansyuzuu"
+          ]
+        },
+        {
+          "arab": "يَرْفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ دَرَجَٰتٍ",
+          "terjemahan": "Allah akan mengangkat orang-orang yang beriman dan orang-orang yang diberi ilmu beberapa derajat",
+          "transliterasi": "Yarfa'illahul ladziina aamanuu minkum wal ladziina uutul 'ilma darajaatin",
+          "mikro": [
+            "يَرْفَعِ ٱللَّهُ",
+            "ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ",
+            "وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ",
+            "دَرَجَٰتٍ"
+          ],
+          "mikro_translit": [
+            "Yarfa'illaahu",
+            "ladziina aamanuu minkum",
+            "wal ladziina uutul 'ilma",
+            "darajaatin"
+          ]
+        },
+        {
+          "arab": "وَٱللَّهُ بِمَا تَعْمَلُونَ خَبِيرٌ",
+          "terjemahan": "Dan Allah Maha Teliti terhadap apa yang kamu kerjakan",
+          "transliterasi": "Wallahu bimaa ta'maluuna khabiir",
+          "mikro": [
+            "وَٱللَّهُ",
+            "بِمَا تَعْمَلُونَ",
+            "خَبِيرٌ"
+          ],
+          "mikro_translit": [
+            "Wallaahu",
+            "bimaa ta'maluuna",
+            "khabiir"
+          ]
+        }
+      ],
+      "level3": {
+        "kosongkan": [
+          "دَرَجَٰتٍ",
+          "خَبِيرٌ"
+        ],
+        "pengecoh": {
+          "دَرَجَٰتٍ": [
+            "دَرَجَةً",
+            "مَرَاتِبَ",
+            "كَرَامَةً"
+          ],
+          "خَبِيرٌ": [
+            "عَلِيمٌ",
+            "بَصِيرٌ",
+            "سَمِيعٌ"
+          ]
+        }
+      },
+      "mufrodat": [
+        {
+          "arab": "يَٰٓأَيُّهَا",
+          "terjemahan": "Wahai"
+        },
+        {
+          "arab": "ٱلَّذِينَ",
+          "terjemahan": "Orang-orang yang"
+        },
+        {
+          "arab": "ءَامَنُوٓا۟",
+          "terjemahan": "Beriman"
+        },
+        {
+          "arab": "إِذَا قِيلَ لَكُمْ",
+          "terjemahan": "Apabila dikatakan kepadamu"
+        },
+        {
+          "arab": "تَفَسَّحُوا۟",
+          "terjemahan": "Berilah kelapangan"
+        },
+        {
+          "arab": "فِى ٱلْمَجَٰلِسِ",
+          "terjemahan": "Di dalam majelis"
+        },
+        {
+          "arab": "فَٱفْسَحُوا۟",
+          "terjemahan": "Maka lapangkanlah"
+        },
+        {
+          "arab": "يَفْسَحِ ٱللَّهُ",
+          "terjemahan": "Niscaya Allah memberi kelapangan"
+        },
+        {
+          "arab": "لَكُمْ",
+          "terjemahan": "Untukmu"
+        },
+        {
+          "arab": "وَإِذَا قِيلَ",
+          "terjemahan": "Dan apabila dikatakan"
+        },
+        {
+          "arab": "ٱنشُزُوا۟",
+          "terjemahan": "Berdirilah kamu"
+        },
+        {
+          "arab": "فَٱنشُزُوا۟",
+          "terjemahan": "Maka berdirilah"
+        },
+        {
+          "arab": "يَرْفَعِ ٱللَّهُ",
+          "terjemahan": "Allah akan mengangkat"
+        },
+        {
+          "arab": "ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ",
+          "terjemahan": "Orang beriman di antaramu"
+        },
+        {
+          "arab": "وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ",
+          "terjemahan": "Dan orang yang diberi ilmu"
+        },
+        {
+          "arab": "دَرَجَٰتٍ",
+          "terjemahan": "Beberapa derajat"
+        },
+        {
+          "arab": "وَٱللَّهُ",
+          "terjemahan": "Dan Allah"
+        },
+        {
+          "arab": "بِمَا تَعْمَلُونَ",
+          "terjemahan": "Terhadap apa yang kamu kerjakan"
+        },
+        {
+          "arab": "خَبِيرٌ",
+          "terjemahan": "Maha Teliti"
+        }
+      ],
+      "kandungan": "Allah memerintahkan umat Islam menjaga adab di majelis ilmu (memberi kelapangan tempat duduk) dan menegaskan bahwa Allah akan mengangkat derajat orang-orang yang beriman dan berilmu pengetahuan beberapa derajat."
+    },
+    "azzumar9": {
+      "id": "azzumar9",
+      "nama": "QS. Az-Zumar : 9",
+      "kelas": [
+        "9"
+      ],
+      "surah": 39,
+      "ayah": 9,
+      "makro": [
+        {
+          "arab": "أَمَّنْ هُوَ قَٰنِتٌ ءَانَآءَ ٱلَّيْلِ سَاجِدًا وَقَآئِمًا",
+          "terjemahan": "Apakah orang yang beribadah pada waktu malam dengan sujud dan berdiri",
+          "transliterasi": "Amman huwa qaanitun aanaa-al layli saajidan wa qaa-iman",
+          "mikro": [
+            "أَمَّنْ هُوَ قَٰنِتٌ",
+            "ءَانَآءَ ٱلَّيْلِ",
+            "سَاجِدًا",
+            "وَقَآئِمًا"
+          ],
+          "mikro_translit": [
+            "Amman huwa qaanitun",
+            "aanaa-al layli",
+            "saajidan",
+            "wa qaa-iman"
+          ]
+        },
+        {
+          "arab": "يَحْذَرُ ٱلْءَاخِرَةَ وَيَرْجُوا۟ رَحْمَةَ رَبِّهِۦ",
+          "terjemahan": "Mengharapkan rahmat Tuhannya dan takut akan azab akhirat",
+          "transliterasi": "Yahdzarul aakhirata wa yarjuu rahmata rabbih",
+          "mikro": [
+            "يَحْذَرُ",
+            "ٱلْءَاخِرَةَ",
+            "وَيَرْجُوا۟ رَحْمَةَ",
+            "رَبِّهِۦ"
+          ],
+          "mikro_translit": [
+            "Yahdzarul",
+            "aakhirata",
+            "wa yarjuu rahmata",
+            "rabbih"
+          ]
+        },
+        {
+          "arab": "قُلْ هَلْ يَسْتَوِى ٱلَّذِينَ يَعْلَمُونَ وَٱلَّذِينَ لَا يَعْلَمُونَ",
+          "terjemahan": "Katakanlah apakah sama orang-orang yang mengetahui dengan orang-orang yang tidak mengetahui?",
+          "transliterasi": "Qul hal yastawil ladziina ya'lamuuna wal ladziina laa ya'lamuun",
+          "mikro": [
+            "قُلْ هَلْ يَسْتَوِى",
+            "ٱلَّذِينَ يَعْلَمُونَ",
+            "وَٱلَّذِينَ",
+            "لَا يَعْلَمُونَ"
+          ],
+          "mikro_translit": [
+            "Qul hal yastawil",
+            "ladziina ya'lamuuna",
+            "wal ladziina",
+            "laa ya'lamuun"
+          ]
+        },
+        {
+          "arab": "إِنَّمَا يَتَذَكَّرُ أُو۟لُوا۟ ٱلْأَلْبَٰبِ",
+          "terjemahan": "Sesungguhnya hanya orang yang berakal sehat yang dapat menerima pelajaran",
+          "transliterasi": "Innamaa yatadzakkaru ulul albaab",
+          "mikro": [
+            "إِنَّمَا يَتَذَكَّرُ",
+            "أُو۟لُوا۟",
+            "ٱلْأَلْبَٰبِ"
+          ],
+          "mikro_translit": [
+            "Innamaa yatadzakkaru",
+            "ulul",
+            "albaab"
+          ]
+        }
+      ],
+      "level3": {
+        "kosongkan": [
+          "لَا يَعْلَمُونَ",
+          "ٱلْأَلْبَٰبِ"
+        ],
+        "pengecoh": {
+          "لَا يَعْلَمُونَ": [
+            "لَا يَفْقَهُونَ",
+            "لَا يَفْهَمُونَ",
+            "لَا يَعْبُدُونَ"
+          ],
+          "ٱلْأَلْبَٰبِ": [
+            "ٱلْأَبْصَٰرِ",
+            "ٱلْعُقُولِ",
+            "ٱلْقُلُوبِ"
+          ]
+        }
+      },
+      "mufrodat": [
+        {
+          "arab": "أَمَّنْ هُوَ قَٰنِتٌ",
+          "terjemahan": "Apakah orang beribadah khusyuk"
+        },
+        {
+          "arab": "ءَانَآءَ ٱلَّيْلِ",
+          "terjemahan": "Pada waktu-waktu malam"
+        },
+        {
+          "arab": "سَاجِدًا",
+          "terjemahan": "Dengan sujud"
+        },
+        {
+          "arab": "وَقَآئِمًا",
+          "terjemahan": "Dan berdiri shalat"
+        },
+        {
+          "arab": "يَحْذَرُ",
+          "terjemahan": "Takut akan"
+        },
+        {
+          "arab": "ٱلْءَاخِرَةَ",
+          "terjemahan": "Hari akhirat"
+        },
+        {
+          "arab": "وَيَرْجُوا۟ رَحْمَةَ",
+          "terjemahan": "Dan mengharapkan rahmat"
+        },
+        {
+          "arab": "رَبِّهِۦ",
+          "terjemahan": "Tuhannya"
+        },
+        {
+          "arab": "قُلْ هَلْ يَسْتَوِى",
+          "terjemahan": "Katakanlah, apakah sama"
+        },
+        {
+          "arab": "ٱلَّذِينَ يَعْلَمُونَ",
+          "terjemahan": "Orang yang mengetahui"
+        },
+        {
+          "arab": "وَٱلَّذِينَ",
+          "terjemahan": "Dengan orang-orang yang"
+        },
+        {
+          "arab": "لَا يَعْلَمُونَ",
+          "terjemahan": "Tidak mengetahui"
+        },
+        {
+          "arab": "إِنَّمَا يَتَذَكَّرُ",
+          "terjemahan": "Hanya orang yang dapat pelajaran"
+        },
+        {
+          "arab": "أُو۟لُوا۟",
+          "terjemahan": "Pemilik / Orang yang"
+        },
+        {
+          "arab": "ٱلْأَلْبَٰبِ",
+          "terjemahan": "Akal sehat"
+        }
+      ],
+      "kandungan": "Ayat ini membandingkan orang yang taat beribadah di waktu malam dan takut akan akhirat dengan orang yang lalai, sekaligus menegaskan bahwa orang yang berilmu tidak sama kedudukannya dengan orang yang tidak berilmu."
+    }
+  },
+  "DATA_TAJWID": {
+    "albaqarah285": {
+      "topik": "Alif Lam Qamariyah & Syamsiyah",
+      "kelas": "7",
+      "deskripsi_singkat": "Temukan semua kata ber-AL dalam ayat, lalu tentukan jenisnya: 🌙 Qamariyah (Al dibaca jelas) atau ☀️ Syamsiyah (Al lebur ke huruf berikutnya).",
+      "soal": [
+        {
+          "id": 0,
+          "kata": "الرَّسُولُ",
+          "jawaban": "☀️ Syamsiyah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Huruf sesudah Al adalah Ra (ر) — termasuk huruf Syamsiyah. Lam lebur, Ra dibaca bertasydid."
+        },
+        {
+          "id": 1,
+          "kata": "وَالْمُؤْمِنُونَ",
+          "jawaban": "🌙 Qamariyah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Huruf sesudah Al adalah Mim (م) — termasuk huruf Qamariyah. Lam dibaca jelas."
+        },
+        {
+          "id": 2,
+          "kata": "بِاللَّهِ",
+          "jawaban": "⭐ Lafdzul Jalalah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Ini adalah Lafdzul Jalalah (nama Allah). Didahului harakat kasrah maka dibaca tipis (tarqiq)."
+        },
+        {
+          "id": 3,
+          "kata": "الْمَصِيرُ",
+          "jawaban": "🌙 Qamariyah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Huruf sesudah Al adalah Mim (م) — termasuk huruf Qamariyah. Lam dibaca jelas."
+        }
+      ]
+    },
+    "alhujurat15": {
+      "topik": "Alif Lam Qamariyah & Syamsiyah",
+      "kelas": "7",
+      "deskripsi_singkat": "Temukan semua kata ber-AL dalam ayat, lalu tentukan jenisnya: 🌙 Qamariyah, ☀️ Syamsiyah, atau ⭐ Lafdzul Jalalah.",
+      "soal": [
+        {
+          "id": 0,
+          "kata": "الْمُؤْمِنُونَ",
+          "jawaban": "🌙 Qamariyah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Huruf sesudah Al adalah Mim (م) — termasuk huruf Qamariyah. Lam dibaca jelas."
+        },
+        {
+          "id": 1,
+          "kata": "الَّذِينَ",
+          "jawaban": "☀️ Syamsiyah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Huruf sesudah Al adalah Dzal (ذ) — termasuk huruf Syamsiyah. Lam lebur, Dzal dibaca bertasydid."
+        },
+        {
+          "id": 2,
+          "kata": "بِاللَّهِ",
+          "jawaban": "⭐ Lafdzul Jalalah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Lafdzul Jalalah didahului harakat kasrah maka dibaca tipis (tarqiq)."
+        },
+        {
+          "id": 3,
+          "kata": "اللَّهِ",
+          "jawaban": "⭐ Lafdzul Jalalah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Lafdzul Jalalah didahului harakat kasrah (فِي سَبِيلِ اللَّهِ) maka dibaca tipis (tarqiq)."
+        },
+        {
+          "id": 4,
+          "kata": "الصَّادِقُونَ",
+          "jawaban": "☀️ Syamsiyah",
+          "pilihan": [
+            "🌙 Qamariyah",
+            "☀️ Syamsiyah",
+            "⭐ Lafdzul Jalalah"
+          ],
+          "penjelasan": "Huruf sesudah Al adalah Shad (ص) — termasuk huruf Syamsiyah. Lam lebur, Shad dibaca bertasydid."
+        }
+      ]
+    },
+    "albaqarah256": {
+      "topik": "Lam Jalalah & Ra Tebal/Tipis",
+      "kelas": "8",
+      "deskripsi_singkat": "Tentukan cara baca Lafdzul Jalalah (Allah) dan huruf Ra (ر): 🔴 Tebal (Tafkhim) atau 🔵 Tipis (Tarqiq).",
+      "soal": [
+        {
+          "id": 0,
+          "kata": "إِكْرَاهَ",
+          "jawaban": "🔵 Tipis (Tarqiq)",
+          "pilihan": [
+            "🔴 Tebal (Tafkhim)",
+            "🔵 Tipis (Tarqiq)"
+          ],
+          "penjelasan": "Huruf Ra berharakat kasrah (إِكْرَاهَ) dibaca tipis (tarqiq)."
+        },
+        {
+          "id": 1,
+          "kata": "الرُّشْدُ",
+          "jawaban": "🔴 Tebal (Tafkhim)",
+          "pilihan": [
+            "🔴 Tebal (Tafkhim)",
+            "🔵 Tipis (Tarqiq)"
+          ],
+          "penjelasan": "Huruf Ra berharakat dhammah (الرُّشْدُ) dibaca tebal (tafkhim)."
+        },
+        {
+          "id": 2,
+          "kata": "بِاللَّهِ",
+          "jawaban": "🔵 Tipis (Tarqiq)",
+          "pilihan": [
+            "🔴 Tebal (Tafkhim)",
+            "🔵 Tipis (Tarqiq)"
+          ],
+          "penjelasan": "Lafdzul Jalalah (Allah) didahului harakat kasrah (بِـ) dibaca tipis (tarqiq)."
+        },
+        {
+          "id": 3,
+          "kata": "وَاللَّهُ",
+          "jawaban": "🔴 Tebal (Tafkhim)",
+          "pilihan": [
+            "🔴 Tebal (Tafkhim)",
+            "🔵 Tipis (Tarqiq)"
+          ],
+          "penjelasan": "Lafdzul Jalalah (Allah) didahului harakat fathah (وَـ) dibaca tebal (tafkhim)."
+        },
+        {
+          "id": 4,
+          "kata": "بِالْعُرْوَةِ",
+          "jawaban": "🔴 Tebal (Tafkhim)",
+          "pilihan": [
+            "🔴 Tebal (Tafkhim)",
+            "🔵 Tipis (Tarqiq)"
+          ],
+          "penjelasan": "Huruf Ra sukun didahului harakat dhammah (عُـ) dibaca tebal (tafkhim)."
+        }
+      ]
+    },
+    "almujadalah11": {
+      "topik": "Hukum Tanda Waqaf",
+      "kelas": "9",
+      "deskripsi_singkat": "Temukan 3 tanda waqaf dalam ayat ini. Klik katanya, lalu identifikasi jenis dan hukum berhentinya.",
+      "soal": [
+        {
+          "id": 0,
+          "kata": "لَكُمْ",
+          "jawaban": "Waqaf Al-Washlu Aula (صلى) — Lebih Utama Lanjut",
+          "pilihan": [
+            "Waqaf Al-Washlu Aula (صلى) — Lebih Utama Lanjut",
+            "Waqaf Mamnu' (لا) — Dilarang Berhenti",
+            "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti"
+          ],
+          "penjelasan": "Tanda ۖ (صلى / Al-Washlu Aula) pada kata لَكُمْ artinya menyambung bacaan (lanjut) lebih utama daripada berhenti."
+        },
+        {
+          "id": 1,
+          "kata": "فَٱنشُزُوا۟",
+          "jawaban": "Waqaf Mamnu' (لا) — Dilarang Berhenti",
+          "pilihan": [
+            "Waqaf Al-Washlu Aula (صلى) — Lebih Utama Lanjut",
+            "Waqaf Mamnu' (لا) — Dilarang Berhenti",
+            "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti"
+          ],
+          "penjelasan": "Tanda لا (Waqaf Mamnu') pada kata فَٱنشُزُوا۟ artinya dilarang berhenti karena kalimat belum selesai."
+        },
+        {
+          "id": 2,
+          "kata": "دَرَجَٰتٍ",
+          "jawaban": "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti",
+          "pilihan": [
+            "Waqaf Al-Washlu Aula (صلى) — Lebih Utama Lanjut",
+            "Waqaf Mamnu' (لا) — Dilarang Berhenti",
+            "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti"
+          ],
+          "penjelasan": "Tanda ۚ atau قلى (Al-Waqfu Aula) pada kata دَرَجَٰتٍ artinya berhenti lebih utama daripada melanjutkan."
+        }
+      ]
+    },
+    "azzumar9": {
+      "topik": "Hukum Tanda Waqaf",
+      "kelas": "9",
+      "deskripsi_singkat": "Temukan semua tanda waqaf dalam ayat. Klik katanya, lalu identifikasi jenis dan hukum berhentinya.",
+      "soal": [
+        {
+          "id": 0,
+          "kata": "رَبِّهِۦ",
+          "jawaban": "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti",
+          "pilihan": [
+            "Waqaf Al-Washlu Aula (صلى) — Lebih Utama Lanjut",
+            "Waqaf Mamnu' (لا) — Dilarang Berhenti",
+            "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti"
+          ],
+          "penjelasan": "Tanda ۗ (قلى / Al-Waqfu Aula) pada kata رَبِّهِۦ artinya berhenti lebih utama daripada melanjutkan bacaan."
+        },
+        {
+          "id": 1,
+          "kata": "يَعْلَمُونَ",
+          "jawaban": "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti",
+          "pilihan": [
+            "Waqaf Al-Washlu Aula (صلى) — Lebih Utama Lanjut",
+            "Waqaf Mamnu' (لا) — Dilarang Berhenti",
+            "Waqaf Al-Waqfu Aula (قلى) — Lebih Utama Berhenti"
+          ],
+          "penjelasan": "Tanda ۗ (قلى / Al-Waqfu Aula) pada kata يَعْلَمُونَ artinya berhenti lebih utama karena kalimat berikutnya adalah penjelas/kesimpulan."
+        }
+      ]
+    }
+  }
+}
