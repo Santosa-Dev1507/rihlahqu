@@ -20,16 +20,19 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-amber-500/20 bg-[#0a1628]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
         <button
           type="button"
           onClick={onOpenProfileModal}
-          className="interactive-card flex min-h-[44px] items-center gap-2.5 rounded-xl border border-amber-500/30 bg-[#101e36] px-3.5 py-2 text-left hover:border-amber-400/60"
+          aria-label={`Ganti profil siswa. Saat ini ${profile.name}, kelas ${profile.classNum}`}
+          className="interactive-card flex min-h-[44px] items-center gap-2.5 rounded-xl border border-amber-500/30 bg-[#101e36] px-3 py-2 text-left hover:border-amber-400/60"
         >
-          <UserCheck className="h-5 w-5 shrink-0 text-amber-400" />
-          <div>
-            <div className="text-sm font-bold text-amber-100 leading-tight">{profile.name}</div>
-            <div className="text-sm text-slate-400 leading-tight">Kelas {profile.classNum}</div>
+          <UserCheck className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold leading-tight text-amber-100">
+              {profile.name}
+            </div>
+            <div className="text-xs leading-tight text-slate-300">Kelas {profile.classNum}</div>
           </div>
         </button>
 
@@ -38,13 +41,14 @@ export function TopBar({
             type="button"
             onClick={onToggleLatin}
             aria-pressed={showLatin}
-            className={`interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
+            aria-label={showLatin ? 'Sembunyikan teks Latin' : 'Tampilkan teks Latin'}
+            className={`interactive-card flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
               showLatin
                 ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                : 'border-white/10 bg-[#101e36] text-slate-400'
+                : 'border-white/15 bg-[#101e36] text-slate-300'
             }`}
           >
-            <Languages className="h-4 w-4" />
+            <Languages className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Latin</span>
           </button>
 
@@ -52,19 +56,23 @@ export function TopBar({
             type="button"
             onClick={onToggleArti}
             aria-pressed={showArti}
-            className={`interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
+            aria-label={showArti ? 'Sembunyikan arti ayat' : 'Tampilkan arti ayat'}
+            className={`interactive-card flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
               showArti
                 ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                : 'border-white/10 bg-[#101e36] text-slate-400'
+                : 'border-white/15 bg-[#101e36] text-slate-300'
             }`}
           >
-            <BookOpen className="h-4 w-4" />
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Arti</span>
           </button>
 
-          <div className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-500/35 bg-[#101e36] px-3.5 py-2 text-sm font-bold text-amber-300">
-            <Coins className="h-4 w-4" />
-            <span>{profile.points}</span>
+          <div
+            className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-500/35 bg-[#101e36] px-3 py-2 text-sm font-bold text-amber-300"
+            aria-label={`Total poin ${profile.points}`}
+          >
+            <Coins className="h-4 w-4" aria-hidden="true" />
+            <span>{profile.points.toLocaleString('id-ID')}</span>
           </div>
         </div>
       </div>

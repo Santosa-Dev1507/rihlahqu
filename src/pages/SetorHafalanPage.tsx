@@ -34,29 +34,42 @@ export function SetorHafalanPage({ verses }: SetorHafalanPageProps) {
     <div className="space-y-4 pb-28">
       <div className="rounded-2xl border border-amber-500/20 bg-[#101e36] p-5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-300">
-          <ShieldCheck className="h-4 w-4" /> Latihan Setor Mandiri
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Pratinjau Latihan Setoran
         </span>
         <h2 className="mt-2.5 text-xl font-extrabold text-white">Setor Hafalan Suara</h2>
-        <p className="mt-1 text-sm text-slate-300">
-          Bacalah ayat pilihanmu dengan tartil. Rekaman suaramu diproses langsung di perangkat ini dan tidak dikirim ke mana pun.
+        <p className="mt-1 text-sm leading-relaxed text-slate-300">
+          Ruang latihan untuk membaca ayat dengan tartil sebelum menyetor langsung ke guru PAI. Fitur penyimak suara otomatis sedang dalam tahap pengembangan.
         </p>
 
-        <select
-          value={selectedKey}
-          onChange={(e) => setSelectedKey(e.target.value)}
-          className="mt-4 min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] px-3.5 py-2 text-sm text-white"
-        >
-          {Object.values(verses).map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.nama}
-            </option>
-          ))}
-        </select>
+        <div className="mt-4">
+          <label
+            htmlFor="setor-verse-select"
+            className="mb-1.5 block text-xs font-semibold text-slate-300"
+          >
+            Pilih Ayat Setoran
+          </label>
+          <select
+            id="setor-verse-select"
+            value={selectedKey}
+            onChange={(e) => {
+              setSelectedKey(e.target.value);
+              setStatus(null);
+              setListening(false);
+            }}
+            className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] px-3.5 py-2 text-sm text-white"
+          >
+            {Object.values(verses).map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.nama}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {verse && (
         <div className="rounded-2xl border border-white/10 bg-[#101e36] p-5 text-center">
-          <div className="font-arabic rounded-xl bg-[#0a1628] p-4 text-right text-2xl leading-[2.4] text-white sm:text-3xl">
+          <div className="font-arabic rounded-xl bg-[#0a1628] p-5 text-right text-2xl leading-[2.4] text-white sm:text-3xl">
             {verse.makro.map((m) => m.arab).join(' ')}
           </div>
 
@@ -69,15 +82,19 @@ export function SetorHafalanPage({ verses }: SetorHafalanPageProps) {
                 : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
             }`}
           >
-            <Mic className="h-5 w-5" />
-            {listening ? 'Hentikan & Cek Bacaan' : 'Mulai Setor Bacaan'}
+            <Mic className="h-5 w-5" aria-hidden="true" />
+            <span>{listening ? 'Selesai & Lihat Contoh Status' : 'Simulasikan Setoran'}</span>
           </button>
 
           {status && (
-            <div className={`mt-4 rounded-xl border p-4 text-left text-sm ${STATUS_BADGE[status]}`}>
-              <div className="font-bold">Status Evaluasi: {status}</div>
-              <p className="mt-1 opacity-90">
-                Fitur penyimak suara otomatis sedang disiapkan. Gunakan hasil ini sebagai latihan sebelum menyetor langsung ke gurumu.
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mt-4 rounded-xl border p-4 text-left text-sm ${STATUS_BADGE[status]}`}
+            >
+              <div className="font-bold">Contoh Status: {status}</div>
+              <p className="mt-1 opacity-95">
+                Ini adalah tampilan simulasi. Pemeriksaan suara otomatis akan aktif setelah tahap pengujian selesai, sehingga bacaan akhir tetap dinilai oleh guru PAI.
               </p>
             </div>
           )}
@@ -86,14 +103,20 @@ export function SetorHafalanPage({ verses }: SetorHafalanPageProps) {
 
       <div className="rounded-2xl border border-amber-500/20 bg-[#101e36] p-5 text-sm text-slate-200">
         <div className="flex items-center gap-2 font-bold text-amber-300">
-          <AlertTriangle className="h-4 w-4" /> Prinsip Penilaian Aman (3 Status)
+          <AlertTriangle className="h-4 w-4" aria-hidden="true" /> Tiga Status Penilaian
         </div>
-        <ul className="mt-2.5 space-y-1.5 text-sm">
-          <li>• <strong>Sesuai:</strong> Tidak ditemukan kesalahan terkonfirmasi.</li>
-          <li>• <strong>Perlu diperiksa:</strong> Terdeteksi kemungkinan kesalahan, silakan ulangi.</li>
-          <li className="flex items-center gap-1.5">
-            <UserCheck className="h-4 w-4 shrink-0 text-amber-300" />
-            <span><strong>Perlu bimbingan guru:</strong> Penilaian tajwid akhir tetap oleh guru PAI.</span>
+        <ul className="mt-2.5 space-y-2 text-sm">
+          <li>
+            <strong>Sesuai:</strong> Tidak ditemukan kesalahan bacaan pada pengecekan otomatis.
+          </li>
+          <li>
+            <strong>Perlu diperiksa:</strong> Ada bagian bacaan yang sebaiknya kamu ulangi.
+          </li>
+          <li className="flex items-start gap-1.5">
+            <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+            <span>
+              <strong>Perlu bimbingan guru:</strong> Penilaian tajwid dan makhraj akhir tetap dilakukan guru PAI.
+            </span>
           </li>
         </ul>
       </div>

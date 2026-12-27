@@ -16,8 +16,11 @@ const NAV_ITEMS: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
 
 export function BottomNav({ activeTab, onSelectTab }: BottomNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-amber-500/20 bg-[#0a1628]/95 backdrop-blur-md">
-      <div className="mx-auto grid max-w-5xl grid-cols-5 px-2">
+    <nav
+      aria-label="Navigasi utama"
+      className="fixed bottom-0 left-0 right-0 z-30 border-t border-amber-500/20 bg-[#0a1628]/95 backdrop-blur-md"
+    >
+      <div className="mx-auto grid max-w-5xl grid-cols-5 px-2 pb-[env(safe-area-inset-bottom)]">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -26,14 +29,18 @@ export function BottomNav({ activeTab, onSelectTab }: BottomNavProps) {
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 py-2 text-sm font-semibold transition ${
-                active ? 'text-amber-300' : 'text-slate-400 hover:text-slate-200'
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 py-2 font-semibold transition ${
+                active ? 'text-amber-300' : 'text-slate-300 hover:text-white'
               }`}
             >
               {active && (
-                <span className="absolute top-0 h-0.5 w-10 rounded-full bg-amber-400" />
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 h-0.5 w-10 rounded-full bg-amber-400"
+                />
               )}
-              <Icon className="h-5 w-5" />
+              <Icon className="h-5 w-5" aria-hidden="true" />
               <span className="truncate text-xs sm:text-sm">{item.label}</span>
             </button>
           );

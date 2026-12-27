@@ -192,7 +192,6 @@ export function RihlahGamePage({
     setStage('level5');
   };
 
-  // Level 1 handlers
   const handleL1Pick = (idx: number) => {
     if (!verse) return;
     const next = [...l1Chosen, idx];
@@ -205,12 +204,12 @@ export function RihlahGamePage({
       if (ok) {
         awardPoints(100);
         playAudio(verse);
-        setFeedback({ text: 'Alhamdulillah, urutan potongan tepat! Lanjut ke Level 2.', type: 'ok' });
+        setFeedback({ text: 'Alhamdulillah, urutan potongan tepat. Lanjut ke Level 2.', type: 'ok' });
         setTimeout(() => startLevel2(verse), 900);
       } else {
         setWrongCount((w) => w + 1);
         recordMistake(profile.name, verse.id);
-        setFeedback({ text: 'Hampir tepat, coba periksa lagi urutannya dari kanan ke kiri.', type: 'err' });
+        setFeedback({ text: 'Hampir tepat. Periksa lagi urutannya dari kanan ke kiri.', type: 'err' });
       }
     }
   };
@@ -221,7 +220,6 @@ export function RihlahGamePage({
     setFeedback(null);
   };
 
-  // Level 2 handlers
   const handleL2Pick = (id: number) => {
     if (!verse) return;
     const next = [...l2Chosen, id];
@@ -233,12 +231,12 @@ export function RihlahGamePage({
       const ok = next.every((val, pos) => val === pos);
       if (ok) {
         awardPoints(120);
-        setFeedback({ text: 'Bagus sekali! Susunan kata tepat. Lanjut ke Level 3.', type: 'ok' });
+        setFeedback({ text: 'Bagus sekali. Susunan kata tepat, lanjut ke Level 3.', type: 'ok' });
         setTimeout(() => startLevel3(verse), 900);
       } else {
         setWrongCount((w) => w + 1);
         recordMistake(profile.name, verse.id);
-        setFeedback({ text: 'Masih ada kata yang tertukar, ketuk kata yang salah untuk mengulang.', type: 'err' });
+        setFeedback({ text: 'Masih ada kata yang tertukar. Ketuk kata di atas untuk memperbaiki.', type: 'err' });
       }
     }
   };
@@ -249,7 +247,6 @@ export function RihlahGamePage({
     setFeedback(null);
   };
 
-  // Generic match checker for Level 3 & Level 4
   const checkMatch = (
     leftId: number,
     rightId: number,
@@ -267,7 +264,7 @@ export function RihlahGamePage({
       setMatched(nextMatched);
       setLeft(null);
       setRight(null);
-      setFeedback({ text: 'Tepat sekali! Pasangan cocok.', type: 'ok' });
+      setFeedback({ text: 'Pasangan cocok. Lanjutkan pasangan berikutnya.', type: 'ok' });
       if (nextMatched.length === total) {
         awardPoints(rewardPts);
         setTimeout(onComplete, 800);
@@ -277,11 +274,10 @@ export function RihlahGamePage({
       recordMistake(profile.name, verse.id);
       setLeft(null);
       setRight(null);
-      setFeedback({ text: 'Belum cocok, coba perhatikan lagi artinya.', type: 'err' });
+      setFeedback({ text: 'Belum cocok. Coba bandingkan lagi kata Arab dan artinya.', type: 'err' });
     }
   };
 
-  // Level 5 handler
   const handleL5Choice = (choice: string) => {
     if (!verse) return;
     const target = verse.level3.kosongkan[l5BlankIdx];
@@ -292,56 +288,71 @@ export function RihlahGamePage({
       if (nextIdx >= verse.level3.kosongkan.length) {
         awardPoints(100);
         playAudio(verse);
-        setFeedback({ text: 'Alhamdulillah, semua bagian ayat berhasil dilengkapi!', type: 'ok' });
+        setFeedback({ text: 'Alhamdulillah, semua bagian ayat sudah lengkap.', type: 'ok' });
         setTimeout(() => setStage('recap'), 900);
       } else {
         setL5BlankIdx(nextIdx);
         setL5Choices(prepareL5Choices(verse, nextIdx));
-        setFeedback({ text: 'Bagus! Lanjut isi bagian kosong berikutnya.', type: 'ok' });
+        setFeedback({ text: 'Bagus. Lanjut isi bagian kosong berikutnya.', type: 'ok' });
       }
     } else {
       setWrongCount((w) => w + 1);
       recordMistake(profile.name, verse.id);
-      setFeedback({ text: 'Kurang tepat, coba simak lagi pilihan lainnya.', type: 'err' });
+      setFeedback({ text: 'Kurang tepat. Perhatikan kalimat sebelum dan sesudahnya.', type: 'err' });
     }
   };
+
+  const renderFeedback = () =>
+    feedback ? (
+      <p
+        role="status"
+        aria-live="polite"
+        className={`mt-3 rounded-xl border px-3.5 py-2.5 text-sm font-semibold ${
+          feedback.type === 'ok'
+            ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+            : 'border-rose-400/40 bg-rose-500/15 text-rose-200'
+        }`}
+      >
+        {feedback.text}
+      </p>
+    ) : null;
 
   const renderLevelStepper = () => {
     const activeIdx = LEVEL_STEPS.findIndex((s) => s.id === stage);
     if (activeIdx === -1) return null;
     return (
-      <div className="mb-4 grid grid-cols-5 gap-1.5">
+      <ol className="mb-4 grid grid-cols-5 gap-1.5" aria-label="Progres level">
         {LEVEL_STEPS.map((s, idx) => {
           const done = idx < activeIdx;
           const active = idx === activeIdx;
           return (
-            <div
+            <li
               key={s.id}
+              aria-current={active ? 'step' : undefined}
               className={`rounded-lg border px-2 py-1.5 text-center text-xs font-bold transition ${
                 active
                   ? 'border-amber-400 bg-amber-400 text-slate-950'
                   : done
                   ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
-                  : 'border-white/10 bg-[#0a1628] text-slate-400'
+                  : 'border-white/10 bg-[#0a1628] text-slate-300'
               }`}
             >
               <div>L{s.num}</div>
-              <div className="hidden sm:block text-[11px] font-semibold opacity-90">{s.label}</div>
-            </div>
+              <div className="hidden text-xs font-semibold sm:block">{s.label}</div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     );
   };
 
-  // --- SELECT SCREEN ---
   if (stage === 'select' || !verse) {
     return (
       <div className="space-y-4 pb-28">
         <div className="rounded-2xl border border-amber-500/20 bg-[#101e36] p-5">
           <h2 className="text-xl font-extrabold text-amber-200">Susun Ayat · Kurikulum PAI SMP</h2>
           <p className="mt-1 text-sm text-slate-300">
-            5 tahap seru: Baca Utuh → Susun Potongan → Susun Kata → Jodohkan Makna → Kosakata → Lengkapi Ayat.
+            Pilih ayat untuk memulai sesi Baca Utuh dilanjutkan 5 level latihan interaktif.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -364,7 +375,6 @@ export function RihlahGamePage({
     );
   }
 
-  // --- READ SCREEN ---
   if (stage === 'read') {
     return (
       <div className="space-y-4 pb-28">
@@ -378,7 +388,8 @@ export function RihlahGamePage({
               onClick={() => playAudio(verse)}
               className="interactive-card flex min-h-[44px] items-center gap-2 rounded-xl bg-amber-500/20 px-4 py-2 text-sm font-bold text-amber-200 hover:bg-amber-500/30"
             >
-              <Volume2 className="h-4 w-4" /> Putar Tilawah
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+              <span>Putar Tilawah</span>
             </button>
           </div>
 
@@ -402,7 +413,7 @@ export function RihlahGamePage({
           <button
             type="button"
             onClick={() => setStage('select')}
-            className="interactive-card min-h-[48px] rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-slate-200"
+            className="interactive-card min-h-[48px] rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-slate-200 hover:bg-white/10"
           >
             ← Ganti Ayat
           </button>
@@ -411,14 +422,14 @@ export function RihlahGamePage({
             onClick={() => startLevel1(verse)}
             className="interactive-card flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-base font-extrabold text-slate-950 hover:bg-amber-300"
           >
-            Mulai Level 1 <ArrowRight className="h-5 w-5" />
+            <span>Mulai Level 1</span>
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>
     );
   }
 
-  // --- LEVEL 1: SUSUN POTONGAN AYAT ---
   if (stage === 'level1') {
     return (
       <div className="space-y-4 pb-28">
@@ -433,7 +444,8 @@ export function RihlahGamePage({
               onClick={() => startLevel1(verse)}
               className="interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-white/10"
             >
-              <RotateCcw className="h-4 w-4" /> Acak Ulang
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Acak Ulang</span>
             </button>
           </div>
           <p className="mt-1 text-sm text-slate-300">
@@ -445,8 +457,8 @@ export function RihlahGamePage({
             dir="rtl"
           >
             {l1Chosen.length === 0 ? (
-              <span className="m-auto text-sm text-slate-400">
-                Area susunan ayat...
+              <span className="m-auto text-sm text-slate-300" dir="ltr">
+                Area susunan potongan ayat
               </span>
             ) : (
               l1Chosen.map((idx) => (
@@ -462,11 +474,7 @@ export function RihlahGamePage({
             )}
           </div>
 
-          {feedback && (
-            <p className={`mt-3 text-sm font-semibold ${feedback.type === 'ok' ? 'text-emerald-300' : 'text-rose-400'}`}>
-              {feedback.text}
-            </p>
-          )}
+          {renderFeedback()}
 
           <div className="mt-5 flex flex-wrap justify-center gap-2.5" dir="rtl">
             {l1Pool.map((idx) => (
@@ -485,7 +493,6 @@ export function RihlahGamePage({
     );
   }
 
-  // --- LEVEL 2: SUSUN KATA PER KATA (MIKRO) ---
   if (stage === 'level2') {
     return (
       <div className="space-y-4 pb-28">
@@ -500,11 +507,12 @@ export function RihlahGamePage({
               onClick={() => startLevel2(verse)}
               className="interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-white/10"
             >
-              <RotateCcw className="h-4 w-4" /> Acak Ulang
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Acak Ulang</span>
             </button>
           </div>
           <p className="mt-1 text-sm text-slate-300">
-            Susun kembali setiap kata menjadi bacaan ayat yang utuh.
+            Susun setiap kata di bawah menjadi bacaan ayat yang utuh.
           </p>
 
           <div
@@ -512,7 +520,9 @@ export function RihlahGamePage({
             dir="rtl"
           >
             {l2Chosen.length === 0 ? (
-              <span className="m-auto text-sm text-slate-400">Ketuk kata di bawah...</span>
+              <span className="m-auto text-sm text-slate-300" dir="ltr">
+                Ketuk kata di bawah untuk memulai
+              </span>
             ) : (
               l2Chosen.map((id) => {
                 const item = l2All[id];
@@ -525,7 +535,9 @@ export function RihlahGamePage({
                   >
                     <div className="font-arabic text-xl text-amber-100">{item.arab}</div>
                     {showLatin && item.translit && (
-                      <div className="text-xs italic text-amber-200/80" dir="ltr">{item.translit}</div>
+                      <div className="text-xs italic text-amber-200/90" dir="ltr">
+                        {item.translit}
+                      </div>
                     )}
                   </button>
                 );
@@ -533,11 +545,7 @@ export function RihlahGamePage({
             )}
           </div>
 
-          {feedback && (
-            <p className={`mt-3 text-sm font-semibold ${feedback.type === 'ok' ? 'text-emerald-300' : 'text-rose-400'}`}>
-              {feedback.text}
-            </p>
-          )}
+          {renderFeedback()}
 
           <div className="mt-5 flex flex-wrap justify-center gap-2" dir="rtl">
             {l2Pool.map((id) => {
@@ -551,7 +559,9 @@ export function RihlahGamePage({
                 >
                   <div className="font-arabic text-xl text-white">{item.arab}</div>
                   {showLatin && item.translit && (
-                    <div className="text-xs italic text-slate-400" dir="ltr">{item.translit}</div>
+                    <div className="text-xs italic text-slate-300" dir="ltr">
+                      {item.translit}
+                    </div>
                   )}
                 </button>
               );
@@ -562,7 +572,6 @@ export function RihlahGamePage({
     );
   }
 
-  // --- LEVEL 3: JODOHKAN MAKNA AYAT ---
   if (stage === 'level3') {
     return (
       <div className="space-y-4 pb-28">
@@ -572,14 +581,10 @@ export function RihlahGamePage({
             Level 3 · Jodohkan Makna Ayat ({verse.nama})
           </span>
           <p className="mt-1 text-sm text-slate-300">
-            Pilih potongan Arab di kiri, lalu pasangkan dengan terjemahannya di kanan.
+            Pilih potongan Arab di kiri, lalu ketuk terjemahannya di kanan.
           </p>
 
-          {feedback && (
-            <p className={`mt-3 text-sm font-semibold ${feedback.type === 'ok' ? 'text-emerald-300' : 'text-rose-400'}`}>
-              {feedback.text}
-            </p>
-          )}
+          {renderFeedback()}
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="space-y-2.5">
@@ -610,7 +615,7 @@ export function RihlahGamePage({
                     }}
                     className={`font-arabic interactive-card min-h-[56px] w-full rounded-xl border p-3 text-right text-xl ${
                       isMatched
-                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-70'
+                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-75'
                         : isSelected
                         ? 'border-amber-400 bg-amber-500/25 text-amber-100'
                         : 'border-white/15 bg-[#0a1628] text-white hover:border-amber-400/50'
@@ -650,7 +655,7 @@ export function RihlahGamePage({
                     }}
                     className={`interactive-card min-h-[56px] w-full rounded-xl border p-3 text-left text-sm leading-relaxed ${
                       isMatched
-                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-70'
+                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-75'
                         : isSelected
                         ? 'border-amber-400 bg-amber-500/25 text-amber-100'
                         : 'border-white/15 bg-[#0a1628] text-slate-200 hover:border-amber-400/50'
@@ -667,7 +672,6 @@ export function RihlahGamePage({
     );
   }
 
-  // --- LEVEL 4: JODOHKAN KOSAKATA (MUFRODAT) ---
   if (stage === 'level4') {
     return (
       <div className="space-y-4 pb-28">
@@ -677,14 +681,10 @@ export function RihlahGamePage({
             Level 4 · Jodohkan Kosakata ({verse.nama})
           </span>
           <p className="mt-1 text-sm text-slate-300">
-            Pasangkan setiap kosakata Arab dengan artinya yang sesuai.
+            Pasangkan setiap kosakata Arab dengan artinya yang tepat.
           </p>
 
-          {feedback && (
-            <p className={`mt-3 text-sm font-semibold ${feedback.type === 'ok' ? 'text-emerald-300' : 'text-rose-400'}`}>
-              {feedback.text}
-            </p>
-          )}
+          {renderFeedback()}
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="space-y-2.5">
@@ -715,7 +715,7 @@ export function RihlahGamePage({
                     }}
                     className={`font-arabic interactive-card min-h-[52px] w-full rounded-xl border p-3 text-center text-xl ${
                       isMatched
-                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-70'
+                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-75'
                         : isSelected
                         ? 'border-amber-400 bg-amber-500/25 text-amber-100'
                         : 'border-white/15 bg-[#0a1628] text-white hover:border-amber-400/50'
@@ -755,7 +755,7 @@ export function RihlahGamePage({
                     }}
                     className={`interactive-card min-h-[52px] w-full rounded-xl border p-3 text-left text-sm ${
                       isMatched
-                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-70'
+                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 opacity-75'
                         : isSelected
                         ? 'border-amber-400 bg-amber-500/25 text-amber-100'
                         : 'border-white/15 bg-[#0a1628] text-slate-200 hover:border-amber-400/50'
@@ -772,7 +772,6 @@ export function RihlahGamePage({
     );
   }
 
-  // --- LEVEL 5: LENGKAPI AYAT ---
   if (stage === 'level5') {
     const activeTarget = verse.level3.kosongkan[l5BlankIdx];
     return (
@@ -783,7 +782,7 @@ export function RihlahGamePage({
             Level 5 · Lengkapi Ayat ({verse.nama})
           </span>
           <p className="mt-1 text-sm text-slate-300">
-            Pilih kata yang tepat untuk mengisi bagian yang kosong.
+            Pilih kata yang tepat untuk mengisi bagian kosong di dalam ayat.
           </p>
 
           <div
@@ -810,20 +809,16 @@ export function RihlahGamePage({
                   className={`mx-1 inline-block rounded-lg border-b-2 px-3 text-lg ${
                     isCurrent
                       ? 'border-amber-400 bg-amber-500/20 text-amber-300'
-                      : 'border-white/30 bg-white/5 text-slate-400'
+                      : 'border-white/30 bg-white/5 text-slate-300'
                   }`}
                 >
-                  ???
+                  ...
                 </span>
               );
             })}
           </div>
 
-          {feedback && (
-            <p className={`mt-3 text-sm font-semibold ${feedback.type === 'ok' ? 'text-emerald-300' : 'text-rose-400'}`}>
-              {feedback.text}
-            </p>
-          )}
+          {renderFeedback()}
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2" dir="rtl">
             {l5Choices.map((choice) => (
@@ -842,20 +837,19 @@ export function RihlahGamePage({
     );
   }
 
-  // --- RECAP SCREEN ---
   return (
     <div className="space-y-4 pb-28">
       <div className="rounded-2xl border border-emerald-400/40 bg-[#101e36] p-6 text-center">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
-        <h3 className="mt-3 text-2xl font-extrabold text-white">Alhamdulillah, Semua Level Selesai!</h3>
+        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" aria-hidden="true" />
+        <h3 className="mt-3 text-2xl font-extrabold text-white">Alhamdulillah, 5 Level Selesai</h3>
         <p className="mt-1 text-sm text-slate-200">
-          Kamu menuntaskan 5 level {verse.nama} · +{sessionPoints} poin · {wrongCount}x percobaan ulang.
+          {verse.nama} · +{sessionPoints} poin · {wrongCount} kali mencoba ulang.
         </p>
 
         {verse.kandungan && (
           <div className="mt-5 rounded-xl border border-amber-500/30 bg-[#0a1628] p-4 text-left">
             <div className="flex items-center gap-1.5 text-sm font-bold text-amber-300">
-              <Sparkles className="h-4 w-4" /> KARTU KANDUNGAN AYAT (TADABBUR)
+              <Sparkles className="h-4 w-4" aria-hidden="true" /> Kandungan Ayat
             </div>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">{verse.kandungan}</p>
           </div>
@@ -865,14 +859,14 @@ export function RihlahGamePage({
           <button
             type="button"
             onClick={() => startVerse(verse.id)}
-            className="interactive-card min-h-[48px] flex-1 rounded-xl border border-white/20 py-3 text-sm font-bold text-white"
+            className="interactive-card min-h-[48px] flex-1 rounded-xl border border-white/20 py-3 text-sm font-bold text-white hover:bg-white/10"
           >
             Ulangi Ayat Ini
           </button>
           <button
             type="button"
             onClick={() => setStage('select')}
-            className="interactive-card min-h-[48px] flex-1 rounded-xl bg-amber-400 py-3 text-sm font-extrabold text-slate-950"
+            className="interactive-card min-h-[48px] flex-1 rounded-xl bg-amber-400 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300"
           >
             Pilih Ayat Lain
           </button>
