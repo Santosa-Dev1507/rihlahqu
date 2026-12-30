@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --surface-base: #0a1628;
-  --surface-card: #101e36;
-  --surface-elevated: #162844;
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --border-accent: rgba(245, 158, 11, 0.3);
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --accent-gold: #fbbf24;
+  --surface-base: #0b1528;
+  --surface-card: #111e36;
+  --surface-elevated: #172744;
+  --border-subtle: #2a3550;
+  --border-accent: rgba(255, 201, 40, 0.35);
+  --text-primary: #ffffff;
+  --text-secondary: #b8c2d6;
+  --accent-gold: #ffc928;
+  --accent-mint: #4ee6a8;
+  --accent-coral: #ff7a6b;
 }
 
 @layer base {
@@ -30,6 +32,29 @@
   button:disabled {
     cursor: not-allowed;
   }
+}
+
+.rq-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+}
+
+.rq-btn-primary {
+  background-color: var(--accent-gold);
+  color: #0b1528;
+  border-radius: 14px;
+  min-height: 48px;
+  font-weight: 800;
+}
+
+.rq-btn-secondary {
+  background-color: rgba(78, 230, 168, 0.12);
+  border: 1px solid var(--accent-mint);
+  color: var(--accent-mint);
+  border-radius: 14px;
+  min-height: 48px;
+  font-weight: 700;
 }
 
 .font-arabic {
@@ -78,3 +103,18 @@ input:focus-visible {
 .tw-tafkhim   { color: #ef5350; border-bottom: 2px solid #ef5350; }
 .tw-tarqiq    { color: #4fc3f7; border-bottom: 2px solid #4fc3f7; }
 .tw-waqaf     { color: #ce93d8; border-bottom: 2px solid #ce93d8; }
+
+/* Warna Tajwid resmi (quran-tajweed) diadaptasi untuk latar gelap RihlahQu */
+.tq-h, .tq-s, .tq-l, .tq-d, .tq-b { color: #94a3b8; }
+.tq-n { color: #7ea6ff; }
+.tq-p { color: #9ba8ff; }
+.tq-o { color: #6b9bff; }
+.tq-m { color: #5c8dff; font-weight: 700; }
+.tq-q { color: #ff7a6b; }
+.tq-g { color: #ffab5e; }
+.tq-f { color: #e08cff; }
+.tq-c { color: #f486d9; }
+.tq-a { color: #4ee6a8; }
+.tq-u { color: #7ee66e; }
+.tq-w { color: #a8e05f; }
+.tq-i { color: #62d4ff; }

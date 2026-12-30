@@ -19,20 +19,20 @@ export function TopBar({
   onOpenProfileModal,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-amber-500/20 bg-[#0a1628]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#2A3550] bg-[#0B1528]/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3">
         <button
           type="button"
           onClick={onOpenProfileModal}
           aria-label={`Ganti profil siswa. Saat ini ${profile.name}, kelas ${profile.classNum}`}
-          className="interactive-card flex min-h-[44px] items-center gap-2.5 rounded-xl border border-amber-500/30 bg-[#101e36] px-3 py-2 text-left hover:border-amber-400/60"
+          className="interactive-card flex min-h-[48px] items-center gap-2.5 rounded-[14px] border border-[#2A3550] bg-[#111E36] px-3 py-2 text-left hover:border-[#FFC928]/60"
         >
-          <UserCheck className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
+          <UserCheck className="h-5 w-5 shrink-0 text-[#FFC928]" aria-hidden="true" />
           <div className="min-w-0">
-            <div className="truncate text-sm font-bold leading-tight text-amber-100">
+            <div className="truncate text-sm font-bold leading-tight text-white">
               {profile.name}
             </div>
-            <div className="text-xs leading-tight text-slate-300">Kelas {profile.classNum}</div>
+            <div className="text-xs leading-tight text-[#B8C2D6]">Kelas {profile.classNum}</div>
           </div>
         </button>
 
@@ -42,10 +42,10 @@ export function TopBar({
             onClick={onToggleLatin}
             aria-pressed={showLatin}
             aria-label={showLatin ? 'Sembunyikan teks Latin' : 'Tampilkan teks Latin'}
-            className={`interactive-card flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
+            className={`interactive-card flex min-h-[48px] min-w-[48px] items-center justify-center gap-1.5 rounded-[14px] border px-3 py-2 text-sm font-semibold ${
               showLatin
-                ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                : 'border-white/15 bg-[#101e36] text-slate-300'
+                ? 'border-[#FFC928]/60 bg-[#FFC928]/15 text-[#FFC928]'
+                : 'border-[#2A3550] bg-[#111E36] text-[#B8C2D6]'
             }`}
           >
             <Languages className="h-4 w-4" aria-hidden="true" />
@@ -57,10 +57,10 @@ export function TopBar({
             onClick={onToggleArti}
             aria-pressed={showArti}
             aria-label={showArti ? 'Sembunyikan arti ayat' : 'Tampilkan arti ayat'}
-            className={`interactive-card flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
+            className={`interactive-card flex min-h-[48px] min-w-[48px] items-center justify-center gap-1.5 rounded-[14px] border px-3 py-2 text-sm font-semibold ${
               showArti
-                ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                : 'border-white/15 bg-[#101e36] text-slate-300'
+                ? 'border-[#FFC928]/60 bg-[#FFC928]/15 text-[#FFC928]'
+                : 'border-[#2A3550] bg-[#111E36] text-[#B8C2D6]'
             }`}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function TopBar({
           </button>
 
           <div
-            className="flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-500/35 bg-[#101e36] px-3 py-2 text-sm font-bold text-amber-300"
+            className="flex min-h-[48px] items-center gap-1.5 rounded-[14px] border border-[#FFC928]/35 bg-[#111E36] px-3 py-2 text-sm font-bold text-[#FFC928]"
             aria-label={`Total poin ${profile.points}`}
           >
             <Coins className="h-4 w-4" aria-hidden="true" />

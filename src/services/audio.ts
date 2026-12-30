@@ -12,3 +12,10 @@ export function getEveryAyahUrl(qari: QariId, surah: number, ayah: number): stri
   const a = String(ayah).padStart(3, '0');
   return `https://everyayah.com/data/${qari}/${s}${a}.mp3`;
 }
+
+export function getWordAudioUrl(surah: number, ayah: number, wordIndex1Based: number): string {
+  const s = String(surah).padStart(3, '0');
+  const a = String(ayah).padStart(3, '0');
+  const w = String(wordIndex1Based).padStart(3, '0');
+  return `https://audio.qurancdn.com/wbw/${s}_${a}_${w}.mp3`;
+}

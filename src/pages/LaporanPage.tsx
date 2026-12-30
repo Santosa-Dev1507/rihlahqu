@@ -65,7 +65,7 @@ export function LaporanPage({ profile }: LaporanPageProps) {
         <div className="mb-1.5 flex items-center gap-1.5 font-bold text-amber-200">
           <Info className="h-4 w-4" aria-hidden="true" /> Sumber Data &amp; Kredit
         </div>
-        Teks Al-Qur&apos;an: Tanzil Project (tanzil.net) &amp; QUL Tarteel (qul.tarteel.ai) · API: AlQuran.cloud &amp; Quran.com · Audio: EveryAyah (everyayah.com).
+        Teks Al-Qur&apos;an: Tanzil Project (tanzil.net) &amp; QUL Tarteel (qul.tarteel.ai) · API &amp; Warna Tajwid: AlQuran.cloud &amp; Quran.com · Audio per ayat: EveryAyah (everyayah.com) · Audio per kata: audio.qurancdn.com.
       </div>
     </div>
   );

@@ -1,10 +1,11 @@
-import type { StudentProfile } from '../types/quran';
+import type { BookmarkGroup, MushafBookmark, StudentProfile } from '../types/quran';
 
 const PROFILE_KEY = 'espema_active_profile';
 const PROFILES_LIST_KEY = 'espema_profiles_list';
 const DAYS_PREFIX = 'espema_days_';
 const MISTAKES_PREFIX = 'espema_mistakes_';
 const LAST_PREFIX = 'espema_last_';
+const BOOKMARKS_KEY = 'espema_mushaf_bookmarks';
 
 export function getActiveProfile(): StudentProfile {
   try {
@@ -85,4 +86,38 @@ export function getLastPlayed(name: string): { verseKey: string; verseName: stri
   } catch {
     return null;
   }
+}
+
+export function getBookmarks(): MushafBookmark[] {
+  try {
+    const raw = localStorage.getItem(BOOKMARKS_KEY);
+    return raw ? (JSON.parse(raw) as MushafBookmark[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleBookmark(
+  surah: number,
+  surahName: string,
+  ayah: number,
+  group: BookmarkGroup
+): MushafBookmark[] {
+  const list = getBookmarks();
+  const idx = list.findIndex((b) => b.surah === surah && b.ayah === ayah && b.group === group);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+  } else {
+    list.unshift({ surah, surahName, ayah, group, savedAt: Date.now() });
+  }
+  localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list));
+  return list;
+}
+
+export function removeBookmark(surah: number, ayah: number, group: BookmarkGroup): MushafBookmark[] {
+  const list = getBookmarks().filter(
+    (b) => !(b.surah === surah && b.ayah === ayah && b.group === group)
+  );
+  localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list));
+  return list;
 }

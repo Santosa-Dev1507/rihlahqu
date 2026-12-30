@@ -65,7 +65,7 @@ export function App() {
   const savedProfiles = getSavedProfiles();
 
   return (
-    <div className="min-h-screen bg-[#0a1628] text-white">
+    <div className="min-h-screen bg-[#0B1528] text-white">
       <TopBar
         profile={profile}
         showLatin={showLatin}

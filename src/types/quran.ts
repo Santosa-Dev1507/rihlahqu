@@ -11,6 +11,16 @@ export type TilawaEvalStatus =
   | 'Perlu diperiksa'
   | 'Perlu bimbingan guru';
 
+export type BookmarkGroup = 'hafalan' | 'murajaah' | 'terakhir';
+
+export interface MushafBookmark {
+  surah: number;
+  surahName: string;
+  ayah: number;
+  group: BookmarkGroup;
+  savedAt: number;
+}
+
 export interface StudentProfile {
   name: string;
   classNum: string;
