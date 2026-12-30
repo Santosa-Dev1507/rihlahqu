@@ -166,11 +166,11 @@ export function HomeHub({ profile, verses, onNavigate, onStartVerse }: HomeHubPr
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
               <Gamepad2 className="h-6 w-6" aria-hidden="true" />
             </div>
-            <div className="mt-4 text-lg font-bold text-white">Susun Ayat PAI</div>
+            <div className="mt-4 text-lg font-bold text-white">Arena: Peta Rihlah &amp; Tajwid</div>
             <p className="mt-1 text-sm leading-relaxed text-slate-300">
-              Latihan 5 level dari membaca utuh, menyusun potongan, hingga melengkapi ayat pilihan kelas 7 sampai 9.
+              Jelajahi Peta Rihlah, selesaikan Susun Ayat 5 level, dan mainkan Detektif Tajwid untuk meraih bintang.
             </p>
-            <span className="mt-4 text-sm font-bold text-amber-300">5 Ayat Kurikulum →</span>
+            <span className="mt-4 text-sm font-bold text-amber-300">Buka Arena →</span>
           </button>
 
           <button

@@ -121,3 +121,29 @@ export function removeBookmark(surah: number, ayah: number, group: BookmarkGroup
   localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list));
   return list;
 }
+
+const STARS_PREFIX = 'espema_stars_';
+
+export type StarProgressMap = Record<string, number>;
+
+export function getStarProgress(profileName: string): StarProgressMap {
+  try {
+    const raw = localStorage.getItem(`${STARS_PREFIX}${profileName}`);
+    return raw ? (JSON.parse(raw) as StarProgressMap) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveStopStars(
+  profileName: string,
+  track: 'rihlah' | 'tajwid',
+  stopId: string,
+  stars: number
+): StarProgressMap {
+  const map = getStarProgress(profileName);
+  const key = `${track}:${stopId}`;
+  map[key] = Math.max(map[key] || 0, Math.min(3, Math.max(1, stars)));
+  localStorage.setItem(`${STARS_PREFIX}${profileName}`, JSON.stringify(map));
+  return map;
+}

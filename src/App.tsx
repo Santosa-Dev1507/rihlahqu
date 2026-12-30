@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import curriculumRaw from './data/pai-curriculum.json';
-import type { AppTab, StudentProfile, VerseData } from './types/quran';
+import type { AppTab, StudentProfile, TajwidData, VerseData } from './types/quran';
 import {
   getActiveProfile,
   getSavedProfiles,
@@ -10,11 +10,16 @@ import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
 import { HomeHub } from './pages/HomeHub';
 import { MushafPage } from './pages/MushafPage';
-import { RihlahGamePage } from './pages/RihlahGamePage';
+import { ArenaPage } from './pages/ArenaPage';
 import { SetorHafalanPage } from './pages/SetorHafalanPage';
 import { LaporanPage } from './pages/LaporanPage';
 
-const VERSES = (curriculumRaw as { DATA_AYAT: Record<string, VerseData> }).DATA_AYAT;
+const CURRICULUM = curriculumRaw as {
+  DATA_AYAT: Record<string, VerseData>;
+  DATA_TAJWID: Record<string, TajwidData>;
+};
+const VERSES = CURRICULUM.DATA_AYAT;
+const TAJWID = CURRICULUM.DATA_TAJWID;
 
 export function App() {
   const [profile, setProfile] = useState<StudentProfile>(() => getActiveProfile());
@@ -89,9 +94,10 @@ export function App() {
         )}
         {activeTab === 'mushaf' && <MushafPage showArti={showArti} />}
         {activeTab === 'rihlah' && (
-          <RihlahGamePage
+          <ArenaPage
             profile={profile}
             verses={VERSES}
+            tajwidMap={TAJWID}
             initialVerseKey={rihlahVerseKey}
             showLatin={showLatin}
             showArti={showArti}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Volume2, CheckCircle2, RotateCcw, ArrowRight, Sparkles } from 'lucide-react';
 import type { StudentProfile, VerseData } from '../types/quran';
 import { getEveryAyahUrl } from '../services/audio';
-import { recordMistake, recordStudyDay, saveLastPlayed } from '../services/storage';
+import { recordMistake, recordStudyDay, saveLastPlayed, saveStopStars } from '../services/storage';
 
 interface RihlahGamePageProps {
   profile: StudentProfile;
@@ -182,6 +182,8 @@ export function RihlahGamePage({
   const startLevel5 = (v: VerseData | null = verse) => {
     if (!v) return;
     if (!v.level3 || v.level3.kosongkan.length === 0) {
+      const stars = wrongCount === 0 ? 3 : wrongCount <= 3 ? 2 : 1;
+      saveStopStars(profile.name, 'rihlah', selectedKey, stars);
       setStage('recap');
       return;
     }
@@ -288,6 +290,8 @@ export function RihlahGamePage({
       if (nextIdx >= verse.level3.kosongkan.length) {
         awardPoints(100);
         playAudio(verse);
+        const stars = wrongCount === 0 ? 3 : wrongCount <= 3 ? 2 : 1;
+        saveStopStars(profile.name, 'rihlah', selectedKey, stars);
         setFeedback({ text: 'Alhamdulillah, semua bagian ayat sudah lengkap.', type: 'ok' });
         setTimeout(() => setStage('recap'), 900);
       } else {
