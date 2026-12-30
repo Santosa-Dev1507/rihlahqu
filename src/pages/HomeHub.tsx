@@ -3,7 +3,6 @@ import {
   Brain,
   BookOpen,
   Gamepad2,
-  Mic,
   Calendar,
   Compass,
   Star,
@@ -181,45 +180,26 @@ export function HomeHub({ profile, verses, onNavigate, onStartVerse }: HomeHubPr
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
               <BookOpen className="h-6 w-6" aria-hidden="true" />
             </div>
-            <div className="mt-4 text-lg font-bold text-white">Mushaf &amp; Warna Tajwid</div>
+            <div className="mt-4 text-lg font-bold text-white">Mushaf &amp; Setoran</div>
             <p className="mt-1 text-sm leading-relaxed text-slate-300">
-              Baca 114 surah lengkap dengan penanda warna tajwid dan audio Syaikh Al-Husary Muallim.
+              Satu ruang untuk Tilawah per lembar warna tajwid, Tirukan Qari, dan Setoran Hafalan.
             </p>
             <span className="mt-4 text-sm font-bold text-amber-300">Buka Mushaf →</span>
           </button>
 
           <button
             type="button"
-            onClick={() => onNavigate('setor')}
+            onClick={() => onNavigate('laporan')}
             className="interactive-card flex flex-col items-start rounded-2xl border border-amber-500/20 bg-[#101e36] p-5 text-left hover:border-amber-400/70"
           >
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
-              <Mic className="h-6 w-6" aria-hidden="true" />
+              <Compass className="h-6 w-6" aria-hidden="true" />
             </div>
-            <div className="mt-4 text-lg font-bold text-white">Setor Hafalan Suara</div>
+            <div className="mt-4 text-lg font-bold text-white">Laporan Belajar</div>
             <p className="mt-1 text-sm leading-relaxed text-slate-300">
-              Pratinjau ruang latihan setoran mandiri sebelum kamu menyetorkan bacaan ke guru PAI.
+              Ringkasan poin dan hari aktif yang siap dikirim ke WhatsApp guru atau orang tua.
             </p>
-            <span className="mt-4 text-sm font-bold text-emerald-300">Buka Setor Hafalan →</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('laporan')}
-            className="interactive-card flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#101e36] p-5 text-left hover:border-amber-400/50 sm:col-span-2 lg:col-span-3"
-          >
-            <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5 text-amber-300">
-                <Compass className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <div>
-                <div className="text-base font-bold text-white">Laporan Belajar</div>
-                <p className="mt-0.5 text-sm text-slate-300">
-                  Ringkasan poin dan hari aktif yang siap dikirim ke WhatsApp guru atau orang tua.
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 text-sm font-bold text-amber-300">Lihat →</span>
+            <span className="mt-4 text-sm font-bold text-emerald-300">Lihat Laporan →</span>
           </button>
         </div>
       </section>

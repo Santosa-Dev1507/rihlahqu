@@ -7,14 +7,28 @@ const MISTAKES_PREFIX = 'espema_mistakes_';
 const LAST_PREFIX = 'espema_last_';
 const BOOKMARKS_KEY = 'espema_mushaf_bookmarks';
 
+export function hasSavedActiveProfile(): boolean {
+  try {
+    return localStorage.getItem(PROFILE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function getActiveProfile(): StudentProfile {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw) return JSON.parse(raw) as StudentProfile;
+    if (raw) {
+      const parsed = JSON.parse(raw) as StudentProfile;
+      return {
+        ...parsed,
+        mode: parsed.mode || 'sekolah',
+      };
+    }
   } catch {
     // ignore parse errors
   }
-  return { name: 'Tamu', classNum: '7A', points: 0 };
+  return { name: 'Tamu', classNum: '7A', points: 0, mode: 'sekolah' };
 }
 
 export function saveActiveProfile(profile: StudentProfile): void {

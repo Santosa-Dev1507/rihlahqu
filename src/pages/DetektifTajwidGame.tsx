@@ -94,7 +94,7 @@ export function DetektifTajwidGame({
               className="interactive-card flex flex-col items-start rounded-[20px] border border-[#2A3550] bg-[#111E36] p-5 text-left hover:border-[#4EE6A8]/70"
             >
               <span className="rounded-full bg-[#4EE6A8]/15 px-2.5 py-0.5 text-xs font-bold text-[#4EE6A8]">
-                {data.kelas} · {data.soal.length} soal
+                {data.kelas.startsWith('Kelas') ? data.kelas : `Kelas ${data.kelas} ${data.semester || 'Gasal'}`} · {data.soal.length} soal
               </span>
               <div className="mt-2.5 text-base font-extrabold text-white">{data.topik}</div>
               <p className="mt-1 text-sm text-[#B8C2D6]">{data.deskripsi_singkat}</p>

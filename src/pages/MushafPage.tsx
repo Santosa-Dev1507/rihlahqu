@@ -8,14 +8,36 @@ import {
   BookmarkCheck,
   Trash2,
   X,
+  BookOpen,
+  List,
+  ChevronLeft,
+  ChevronRight,
+  Mic,
+  Square,
+  Headphones,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  RotateCcw,
+  Play,
+  Share2,
+  Sparkles,
 } from 'lucide-react';
-import type { BookmarkGroup, MushafBookmark, QariId } from '../types/quran';
+import type {
+  BookmarkGroup,
+  MushafBookmark,
+  QariId,
+  StudentProfile,
+  VerseData,
+} from '../types/quran';
 import { QARI_OPTIONS, getEveryAyahUrl, getWordAudioUrl } from '../services/audio';
+import { parseTajweedWords, type TajwidSegment } from '../services/tajwid';
 import {
-  TAJWID_LEGEND_ITEMS,
-  parseTajweedWords,
-  type TajwidSegment,
-} from '../services/tajwid';
+  alignSpokenWords,
+  getSpeechRecognitionCtor,
+  tokenizeForMatching,
+  type BrowserSpeechRecognition,
+} from '../services/speechMatcher';
 import { getBookmarks, removeBookmark, toggleBookmark } from '../services/storage';
 import { useWakeLock } from '../hooks/useWakeLock';
 
@@ -27,15 +49,49 @@ interface SurahMeta {
 }
 
 interface AyahItem {
+  surahNumber: number;
+  surahArabicName: string;
+  surahEnglishName: string;
   numberInSurah: number;
+  page: number;
   arab: string;
   indo: string;
   tajwidWords: TajwidSegment[][] | null;
 }
 
-interface MushafPageProps {
-  showArti: boolean;
+interface FlatWord {
+  globalIdx: number;
+  surahNumber: number;
+  ayahNumber: number;
+  wordIdxInAyah: number;
+  rawText: string;
+  normTokens: string[];
+  tajwidSegs: TajwidSegment[] | null;
 }
+
+interface MushafPageProps {
+  profile: StudentProfile;
+  verses: Record<string, VerseData>;
+}
+
+type MushafPracticeMode = 'tilawah' | 'hafalan' | 'tirukan' | 'rekam';
+type MushafViewMode = 'page' | 'ayah';
+
+const PAPER_LEGEND = [
+  { color: '#3b66f5', label: 'Mad 2 harakat' },
+  { color: '#3444e6', label: 'Mad jaiz' },
+  { color: '#1b3cc4', label: 'Mad wajib' },
+  { color: '#000ebc', label: 'Mad lazim' },
+  { color: '#cc0008', label: 'Qalqalah' },
+  { color: '#d96200', label: 'Ghunnah' },
+  { color: '#8a00a0', label: 'Ikhfa' },
+  { color: '#c200a5', label: 'Ikhfa syafawi' },
+  { color: '#0c8767', label: 'Idgham bighunnah' },
+  { color: '#158200', label: 'Idgham bilaghunnah' },
+  { color: '#499c00', label: 'Idgham mimi' },
+  { color: '#008cc4', label: 'Iqlab' },
+  { color: '#8c9691', label: 'Tidak dibaca / lebur' },
+];
 
 const BOOKMARK_GROUPS: Array<{ id: BookmarkGroup; label: string; badgeClass: string }> = [
   { id: 'hafalan', label: 'Hafalan', badgeClass: 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200' },
@@ -43,28 +99,173 @@ const BOOKMARK_GROUPS: Array<{ id: BookmarkGroup; label: string; badgeClass: str
   { id: 'terakhir', label: 'Terakhir dibaca', badgeClass: 'border-sky-400/50 bg-sky-500/15 text-sky-200' },
 ];
 
-export function MushafPage({ showArti }: MushafPageProps) {
+const SENSITIVITY_OPTIONS = [
+  { value: 0.6, label: 'Longgar' },
+  { value: 0.66, label: 'Sedang' },
+  { value: 0.9, label: 'Ketat' },
+];
+
+function stripBismillah(arab: string, surahNum: number, ayahNum: number): string {
+  if (surahNum !== 1 && surahNum !== 9 && ayahNum === 1) {
+    return arab.replace(/^بِسْمِ\s+ٱ?للَّهِ\s+ٱ?لرَّحْمَٰنِ\s+ٱ?لرَّحِيمِ\s*/u, '');
+  }
+  return arab;
+}
+
+export function MushafPage({ profile, verses }: MushafPageProps) {
+  const isSekolah = (profile.mode || 'sekolah') === 'sekolah';
+  const studentGrade = profile.classNum.charAt(0);
+
+  const [practiceMode, setPracticeMode] = useState<MushafPracticeMode>('tilawah');
+  const [viewMode, setViewMode] = useState<MushafViewMode>('page');
+  const [showArtiLocal, setShowArtiLocal] = useState(true);
+  const [pageNum, setPageNum] = useState(1);
+
   const [surahs, setSurahs] = useState<SurahMeta[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [surah, setSurah] = useState(1);
   const [fromAyah, setFromAyah] = useState(1);
   const [toAyah, setToAyah] = useState(7);
+
   const [ayahs, setAyahs] = useState<AyahItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [tajwidNotice, setTajwidNotice] = useState('');
   const [qari, setQari] = useState<QariId>('Husary_Muallim_128kbps');
   const [tajwidOn, setTajwidOn] = useState(true);
-  const [playingAyah, setPlayingAyah] = useState<number | null>(null);
+  const [playingAyahKey, setPlayingAyahKey] = useState<string | null>(null);
   const [playingWord, setPlayingWord] = useState<string | null>(null);
   const [audioNotice, setAudioNotice] = useState('');
 
+  // State Hafalan & Tirukan Qari per halaman
+  const [pos, setPos] = useState(0);
+  const [peekAll, setPeekAll] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [tirukanActive, setTirukanActive] = useState(false);
+  const [tirukanRangeIdx, setTirukanRangeIdx] = useState(0);
+  const [threshold, setThreshold] = useState(0.6);
+  const [maxRepeat, setMaxRepeat] = useState(3);
+  const [helpedCount, setHelpedCount] = useState(0);
+  const [liveMsg, setLiveMsg] = useState('');
+
+  // State Rekam Mandiri
+  const [recording, setRecording] = useState(false);
+  const [recordedUrl, setRecordedUrl] = useState<string | null>(null);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+
   const [bookmarks, setBookmarks] = useState<MushafBookmark[]>(() => getBookmarks());
   const [bookmarkPanelOpen, setBookmarkPanelOpen] = useState(false);
-  const [pickingAyah, setPickingAyah] = useState<number | null>(null);
+  const [pickingAyahKey, setPickingAyahKey] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  useWakeLock(playingAyah !== null || playingWord !== null);
+  const recRef = useRef<BrowserSpeechRecognition | null>(null);
+  const mediaRecRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<number | null>(null);
+  const runIdRef = useRef(0);
+  const posRef = useRef(0);
+
+  const speechSupported = useMemo(() => getSpeechRecognitionCtor() !== null, []);
+
+  // Layar tetap menyala saat audio/mikrofon/rekam aktif
+  useWakeLock(
+    playingAyahKey !== null ||
+      playingWord !== null ||
+      listening ||
+      tirukanActive ||
+      recording
+  );
+
+  // Pintasan Ayat Bab 6 (khusus mode Siswa PAI Sekolah)
+  const bab6Shortcuts = useMemo(() => {
+    if (!isSekolah) return [];
+    return Object.values(verses).filter(
+      (v) => v.semester === 'Genap' && v.kelas.includes(studentGrade)
+    );
+  }, [isSekolah, studentGrade, verses]);
+
+  // Flatten semua kata di halaman aktif untuk pencocokan Hafalan/Tirukan
+  const { flatWords, ayahRanges } = useMemo(() => {
+    const words: FlatWord[] = [];
+    const ranges: Array<{
+      surahNumber: number;
+      ayahNumber: number;
+      surahEnglishName: string;
+      start: number;
+      end: number;
+    }> = [];
+
+    ayahs.forEach((item) => {
+      const start = words.length;
+      const rawList = item.arab.split(/\s+/).filter(Boolean);
+      const count =
+        item.tajwidWords && item.tajwidWords.length === rawList.length
+          ? item.tajwidWords.length
+          : rawList.length;
+
+      for (let i = 0; i < count; i++) {
+        const segs = item.tajwidWords?.[i] || null;
+        const rawText = segs ? segs.map((s) => s.text).join('') : rawList[i] || '';
+        words.push({
+          globalIdx: words.length,
+          surahNumber: item.surahNumber,
+          ayahNumber: item.numberInSurah,
+          wordIdxInAyah: i,
+          rawText,
+          normTokens: tokenizeForMatching(rawText),
+          tajwidSegs: segs,
+        });
+      }
+      ranges.push({
+        surahNumber: item.surahNumber,
+        ayahNumber: item.numberInSurah,
+        surahEnglishName: item.surahEnglishName,
+        start,
+        end: words.length,
+      });
+    });
+
+    return { flatWords: words, ayahRanges: ranges };
+  }, [ayahs]);
+
+  const targetNormWords = useMemo(
+    () => flatWords.map((w) => w.normTokens[0] || '').filter(Boolean),
+    [flatWords]
+  );
+
+  useEffect(() => {
+    posRef.current = pos;
+  }, [pos]);
+
+  const stopAll = () => {
+    runIdRef.current++;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+    }
+    if (recRef.current) {
+      const r = recRef.current;
+      recRef.current = null;
+      try {
+        r.abort();
+      } catch {
+        // ignore
+      }
+    }
+    if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') {
+      mediaRecRef.current.stop();
+    }
+    if (recordTimerRef.current) {
+      window.clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    setPlayingAyahKey(null);
+    setPlayingWord(null);
+    setListening(false);
+    setTirukanActive(false);
+    setRecording(false);
+  };
 
   useEffect(() => {
     fetch('https://api.alquran.cloud/v1/surah')
@@ -74,8 +275,10 @@ export function MushafPage({ showArti }: MushafPageProps) {
       })
       .catch(() => {});
     return () => {
-      if (audioRef.current) audioRef.current.pause();
+      stopAll();
+      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filteredSurahs = useMemo(() => {
@@ -88,12 +291,107 @@ export function MushafPage({ showArti }: MushafPageProps) {
     );
   }, [surahs, searchQuery]);
 
-  const currentSurahName = useMemo(() => {
-    const found = surahs.find((s) => s.number === surah);
-    return found ? found.englishName : surah === 1 ? 'Al-Fatihah' : `Surah ${surah}`;
-  }, [surahs, surah]);
+  const resetPracticeState = (nextMode?: MushafPracticeMode) => {
+    stopAll();
+    setPos(0);
+    posRef.current = 0;
+    setHelpedCount(0);
+    setPeekAll(false);
+    const m = nextMode || practiceMode;
+    setLiveMsg(
+      m === 'hafalan'
+        ? 'Kata disembunyikan. Tekan Mulai Baca Hafalan atau ketuk Bantu 1 Kata.'
+        : m === 'tirukan'
+          ? 'Tekan Mulai Tirukan Qari untuk berlatih ayat demi ayat di halaman ini.'
+          : m === 'rekam'
+            ? 'Rekam bacaan halaman ini, lalu putar ulang atau bagikan catatan.'
+            : ''
+    );
+  };
+
+  const loadMushafPage = async (targetPage: number) => {
+    stopAll();
+    const clamped = Math.max(1, Math.min(604, targetPage));
+    setErrorMsg('');
+    setTajwidNotice('');
+    setAudioNotice('');
+    setLoading(true);
+    try {
+      const [uRes, iRes, tRes] = await Promise.all([
+        fetch(`https://api.alquran.cloud/v1/page/${clamped}/quran-uthmani`).then((r) => r.json()),
+        fetch(`https://api.alquran.cloud/v1/page/${clamped}/id.indonesian`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        fetch(`https://api.alquran.cloud/v1/page/${clamped}/quran-tajweed`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ]);
+
+      if (uRes?.code === 200 && Array.isArray(uRes.data?.ayahs)) {
+        const uList = uRes.data.ayahs;
+        const iList = iRes?.code === 200 ? iRes.data?.ayahs || [] : [];
+        const tList = tRes?.code === 200 ? tRes.data?.ayahs || [] : null;
+
+        if (!tList) {
+          setTajwidNotice('Data warna tajwid resmi sedang tidak tersedia; teks tetap ditampilkan.');
+        }
+
+        const merged: AyahItem[] = uList.map(
+          (
+            u: {
+              numberInSurah: number;
+              text: string;
+              page: number;
+              surah: { number: number; name: string; englishName: string };
+            },
+            idx: number
+          ) => {
+            const sNum = u.surah.number;
+            const arab = stripBismillah(u.text.trim(), sNum, u.numberInSurah);
+            const plainWordsCount = arab.split(/\s+/).filter(Boolean).length;
+            let tajwidWords: TajwidSegment[][] | null = null;
+            if (tList?.[idx]?.text) {
+              let parsed = parseTajweedWords(tList[idx].text);
+              if (
+                sNum !== 1 &&
+                sNum !== 9 &&
+                u.numberInSurah === 1 &&
+                parsed.length === plainWordsCount + 4
+              ) {
+                parsed = parsed.slice(4);
+              }
+              if (parsed.length > 0) tajwidWords = parsed;
+            }
+            return {
+              surahNumber: sNum,
+              surahArabicName: u.surah.name,
+              surahEnglishName: u.surah.englishName,
+              numberInSurah: u.numberInSurah,
+              page: u.page || clamped,
+              arab,
+              indo: iList[idx]?.text || '',
+              tajwidWords,
+            };
+          }
+        );
+
+        setPageNum(clamped);
+        if (merged.length > 0) setSurah(merged[0].surahNumber);
+        setAyahs(merged);
+        setPos(0);
+        posRef.current = 0;
+      } else {
+        setErrorMsg('Halaman mushaf gagal dimuat.');
+      }
+    } catch {
+      setErrorMsg('Gagal memuat halaman mushaf. Pastikan koneksi internet aktif.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const loadRange = async (targetSurah = surah, targetFrom = fromAyah, targetTo = toAyah) => {
+    stopAll();
     if (targetTo < targetFrom) {
       setErrorMsg('Nomor Sampai Ayat harus sama atau lebih besar dari Dari Ayat.');
       return;
@@ -117,22 +415,21 @@ export function MushafPage({ showArti }: MushafPageProps) {
       ]);
 
       if (textRes?.code === 200 && Array.isArray(textRes.data)) {
-        const uList = textRes.data[0].ayahs || [];
+        const sMeta = textRes.data[0];
+        const uList = sMeta.ayahs || [];
         const iList = textRes.data[1].ayahs || [];
-        const tList = tajwidRes?.code === 200 && Array.isArray(tajwidRes.data?.ayahs)
-          ? tajwidRes.data.ayahs
-          : null;
+        const tList =
+          tajwidRes?.code === 200 && Array.isArray(tajwidRes.data?.ayahs)
+            ? tajwidRes.data.ayahs
+            : null;
 
         if (!tList) {
           setTajwidNotice('Data warna tajwid resmi sedang tidak tersedia; teks tetap ditampilkan.');
         }
 
         const merged: AyahItem[] = uList.map(
-          (u: { numberInSurah: number; text: string }, idx: number) => {
-            let arab = u.text.trim();
-            if (targetSurah !== 1 && targetSurah !== 9 && u.numberInSurah === 1) {
-              arab = arab.replace(/^بِسْمِ\s+ٱ?للَّهِ\s+ٱ?لرَّحْمَٰنِ\s+ٱ?لرَّحِيمِ\s*/u, '');
-            }
+          (u: { numberInSurah: number; text: string; page?: number }, idx: number) => {
+            const arab = stripBismillah(u.text.trim(), targetSurah, u.numberInSurah);
             const plainWordsCount = arab.split(/\s+/).filter(Boolean).length;
             let tajwidWords: TajwidSegment[][] | null = null;
             if (tList?.[idx]?.text) {
@@ -145,20 +442,25 @@ export function MushafPage({ showArti }: MushafPageProps) {
               ) {
                 parsed = parsed.slice(4);
               }
-              if (parsed.length > 0) {
-                tajwidWords = parsed;
-              }
+              if (parsed.length > 0) tajwidWords = parsed;
             }
-
             return {
+              surahNumber: targetSurah,
+              surahArabicName: sMeta.name || '',
+              surahEnglishName: sMeta.englishName || `Surah ${targetSurah}`,
               numberInSurah: u.numberInSurah,
+              page: u.page || 1,
               arab,
               indo: iList[idx]?.text || '',
               tajwidWords,
             };
           }
         );
+
+        if (merged[0]?.page) setPageNum(merged[0].page);
         setAyahs(merged);
+        setPos(0);
+        posRef.current = 0;
       } else {
         setErrorMsg('Ayat tidak ditemukan. Periksa kembali pilihan surah dan nomor ayat.');
       }
@@ -170,70 +472,340 @@ export function MushafPage({ showArti }: MushafPageProps) {
   };
 
   useEffect(() => {
-    loadRange(1, 1, 7);
+    loadMushafPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const stopAudio = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.onended = null;
-      audioRef.current.onerror = null;
+  const handleJumpBySurah = async (targetSurah: number, targetAyah = 1) => {
+    if (viewMode === 'page') {
+      try {
+        const res = await fetch(
+          `https://api.alquran.cloud/v1/ayah/${targetSurah}:${targetAyah}/quran-uthmani`
+        ).then((r) => r.json());
+        const targetPage = res?.data?.page || 1;
+        await loadMushafPage(targetPage);
+      } catch {
+        setErrorMsg('Gagal mencari halaman untuk surah tersebut.');
+      }
+    } else {
+      const meta = surahs.find((s) => s.number === targetSurah);
+      const maxAyah = meta ? meta.numberOfAyahs : targetAyah;
+      const nextTo = Math.min(maxAyah, targetAyah + 6);
+      setFromAyah(targetAyah);
+      setToAyah(nextTo);
+      await loadRange(targetSurah, targetAyah, nextTo);
     }
-    setPlayingAyah(null);
-    setPlayingWord(null);
   };
 
-  const playAyahAudio = (ayahNum: number) => {
-    if (playingAyah === ayahNum) {
-      stopAudio();
+  const handleViewModeChange = (next: MushafViewMode) => {
+    setViewMode(next);
+    if (next === 'page') {
+      loadMushafPage(pageNum);
+    } else {
+      loadRange(surah, fromAyah, toAyah);
+    }
+  };
+
+  const handlePracticeModeChange = (next: MushafPracticeMode) => {
+    setPracticeMode(next);
+    if (next !== 'tilawah' && viewMode !== 'page') {
+      setViewMode('page');
+      loadMushafPage(pageNum);
+    }
+    resetPracticeState(next);
+  };
+
+  const playAyahAudio = (sNum: number, ayahNum: number) => {
+    const key = `${sNum}:${ayahNum}`;
+    if (playingAyahKey === key) {
+      stopAll();
       return;
     }
-    stopAudio();
+    stopAll();
     setAudioNotice('');
-    const audio = new Audio(getEveryAyahUrl(qari, surah, ayahNum));
+    const audio = new Audio(getEveryAyahUrl(qari, sNum, ayahNum));
     audioRef.current = audio;
-    setPlayingAyah(ayahNum);
-    audio.onended = () => setPlayingAyah(null);
+    setPlayingAyahKey(key);
+    audio.ontimeupdate = () => {
+      if (!audio.duration) return;
+      const range = ayahRanges.find((r) => r.surahNumber === sNum && r.ayahNumber === ayahNum);
+      if (!range) return;
+      const len = range.end - range.start;
+      if (len <= 0) return;
+      const progress = audio.currentTime / audio.duration;
+      const wIdx = Math.min(len - 1, Math.floor(progress * len));
+      setPlayingWord(`${sNum}:${ayahNum}:${wIdx}`);
+    };
+    audio.onended = () => {
+      setPlayingAyahKey(null);
+      setPlayingWord(null);
+    };
     audio.onerror = () => {
-      setPlayingAyah(null);
+      setPlayingAyahKey(null);
+      setPlayingWord(null);
       setAudioNotice('Audio ayat gagal diputar. Periksa koneksi internet.');
     };
-    audio.play().catch(() => setPlayingAyah(null));
+    audio.play().catch(() => setPlayingAyahKey(null));
   };
 
-  const playWordAudio = (ayahNum: number, wordIdx0: number) => {
-    const key = `${ayahNum}:${wordIdx0}`;
+  const playWordAudio = (sNum: number, ayahNum: number, wordIdx0: number) => {
+    const key = `${sNum}:${ayahNum}:${wordIdx0}`;
     if (playingWord === key) {
-      stopAudio();
+      stopAll();
       return;
     }
-    stopAudio();
+    stopAll();
     setAudioNotice('');
-    const audio = new Audio(getWordAudioUrl(surah, ayahNum, wordIdx0 + 1));
+    const audio = new Audio(getWordAudioUrl(sNum, ayahNum, wordIdx0 + 1));
     audioRef.current = audio;
     setPlayingWord(key);
     audio.onended = () => setPlayingWord(null);
     audio.onerror = () => {
       setPlayingWord(null);
-      setAudioNotice('Audio kata ini gagal diputar. Coba putar tilawah satu ayat penuh.');
+      setAudioNotice('Audio kata ini gagal diputar. Coba putar tilawah ayat penuh.');
     };
     audio.play().catch(() => setPlayingWord(null));
+  };
+
+  const startSpeechTracking = (
+    endIdx = targetNormWords.length,
+    onDone?: (finalPos: number, speechError?: string) => void,
+    continuousMode = true
+  ) => {
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      setLiveMsg(
+        'Browser ini belum mendukung pelacak suara (gunakan Google Chrome/Edge). Mode Rekam Mandiri tetap bisa dipakai.'
+      );
+      onDone?.(posRef.current, 'unsupported');
+      return;
+    }
+
+    const myRun = ++runIdRef.current;
+    const basePos = posRef.current;
+    let errorHandled = false;
+    const r = new Ctor();
+    recRef.current = r;
+    r.lang = 'ar-SA';
+    r.interimResults = true;
+    r.maxAlternatives = 5;
+    r.continuous = continuousMode ? !/Android/i.test(navigator.userAgent) : false;
+
+    setListening(true);
+    setLiveMsg('Mikrofon aktif: silakan baca ayat dengan jelas...');
+
+    r.onresult = (e) => {
+      if (myRun !== runIdRef.current) return;
+      let bestPos = posRef.current;
+      let bestText = '';
+
+      for (let alt = 0; alt < 5; alt++) {
+        let transcript = '';
+        for (let i = 0; i < e.results.length; i++) {
+          const item = e.results[i][alt] || e.results[i][0];
+          if (item?.transcript) transcript += ' ' + item.transcript;
+        }
+        const said = tokenizeForMatching(transcript);
+        const aligned = Math.min(endIdx, alignSpokenWords(said, targetNormWords, basePos, threshold));
+        if (aligned >= bestPos) {
+          bestPos = aligned;
+          bestText = transcript.trim();
+        }
+      }
+
+      if (bestPos > posRef.current) {
+        setPos(bestPos);
+        posRef.current = bestPos;
+      }
+      if (bestText) setLiveMsg(`Terdengar: ${bestText}`);
+      if (bestPos >= endIdx) {
+        r.stop();
+      }
+    };
+
+    r.onerror = (e) => {
+      if (myRun !== runIdRef.current) return;
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      errorHandled = true;
+      setListening(false);
+      setLiveMsg(
+        e.error === 'not-allowed'
+          ? 'Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
+          : `Pelacak suara tidak tersedia (${e.error}).`
+      );
+      onDone?.(posRef.current, e.error);
+    };
+
+    r.onend = () => {
+      if (myRun !== runIdRef.current || errorHandled) return;
+      setListening(false);
+      if (posRef.current >= targetNormWords.length) {
+        setLiveMsg('Alhamdulillah, seluruh halaman sudah terbaca!');
+      }
+      onDone?.(posRef.current);
+    };
+
+    try {
+      r.start();
+    } catch {
+      setListening(false);
+      setLiveMsg('Tidak dapat mengaktifkan mikrofon. Coba ketuk tombol lagi.');
+      onDone?.(posRef.current, 'start-failed');
+    }
+  };
+
+  const runTirukanStep = (rangeIdx: number, roundNum: number, skipSpeech = false) => {
+    if (rangeIdx >= ayahRanges.length) {
+      stopAll();
+      setLiveMsg('Alhamdulillah, semua ayat di halaman ini selesai ditirukan.');
+      return;
+    }
+    const range = ayahRanges[rangeIdx];
+    stopAll();
+    const myRun = ++runIdRef.current;
+    setTirukanActive(true);
+    setTirukanRangeIdx(rangeIdx);
+    setPos(range.start);
+    posRef.current = range.start;
+    setPlayingAyahKey(`${range.surahNumber}:${range.ayahNumber}`);
+    setLiveMsg(
+      `Dengarkan ${range.surahEnglishName} ayat ${range.ayahNumber} (putaran ${roundNum}${maxRepeat > 0 ? `/${maxRepeat}` : ''})...`
+    );
+
+    const audio = new Audio(getEveryAyahUrl(qari, range.surahNumber, range.ayahNumber));
+    audioRef.current = audio;
+
+    audio.ontimeupdate = () => {
+      if (!audio.duration) return;
+      const len = range.end - range.start;
+      if (len <= 0) return;
+      const progress = audio.currentTime / audio.duration;
+      const wIdx = Math.min(len - 1, Math.floor(progress * len));
+      setPlayingWord(`${range.surahNumber}:${range.ayahNumber}:${wIdx}`);
+    };
+    audio.onended = () => {
+      if (myRun !== runIdRef.current) return;
+      setPlayingAyahKey(null);
+      setPlayingWord(null);
+
+      const scheduleTimedFallback = (reasonMsg: string) => {
+        setLiveMsg(`${reasonMsg} Giliranmu menirukan (lanjut otomatis dalam 4 detik)...`);
+        window.setTimeout(() => {
+          if (myRun !== runIdRef.current) return;
+          if (maxRepeat > 1 && roundNum < maxRepeat) {
+            runTirukanStep(rangeIdx, roundNum + 1, true);
+          } else {
+            runTirukanStep(rangeIdx + 1, 1, true);
+          }
+        }, 4000);
+      };
+
+      if (skipSpeech || !speechSupported) {
+        scheduleTimedFallback('Mode jeda otomatis aktif.');
+        return;
+      }
+
+      startSpeechTracking(
+        range.end,
+        (finalPos, speechError) => {
+          if (myRun !== runIdRef.current) return;
+          if (speechError) {
+            scheduleTimedFallback(`Pelacak suara terkendala (${speechError}).`);
+            return;
+          }
+          if (finalPos >= range.end) {
+            window.setTimeout(() => {
+              if (myRun === runIdRef.current) runTirukanStep(rangeIdx + 1, 1);
+            }, 800);
+          } else if (maxRepeat === 0 || roundNum < maxRepeat) {
+            window.setTimeout(() => {
+              if (myRun === runIdRef.current) runTirukanStep(rangeIdx, roundNum + 1);
+            }, 800);
+          } else {
+            window.setTimeout(() => {
+              if (myRun === runIdRef.current) runTirukanStep(rangeIdx + 1, 1);
+            }, 800);
+          }
+        },
+        false
+      );
+    };
+
+    audio.onerror = () => {
+      if (myRun !== runIdRef.current) return;
+      setTirukanActive(false);
+      setPlayingAyahKey(null);
+      setLiveMsg('Audio qari gagal diputar. Periksa koneksi internet.');
+    };
+
+    audio.play().catch(() => {
+      setTirukanActive(false);
+      setPlayingAyahKey(null);
+      setLiveMsg('Ketuk tombol sekali lagi untuk memutar audio qari.');
+    });
+  };
+
+  const toggleRecording = async () => {
+    if (recording) {
+      stopAll();
+      return;
+    }
+    stopAll();
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setLiveMsg('Browser ini belum mendukung perekaman audio (MediaRecorder).');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      chunksRef.current = [];
+      mediaRecRef.current = mr;
+
+      mr.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunksRef.current.push(ev.data);
+      };
+      mr.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
+        if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+        setRecordedUrl(URL.createObjectURL(blob));
+        setRecording(false);
+        setLiveMsg('Rekaman tersimpan sementara. Putar ulang untuk evaluasi mandiri.');
+      };
+
+      mr.start();
+      setRecording(true);
+      setRecordSeconds(0);
+      setLiveMsg('Merekam bacaan... tekan Hentikan jika sudah selesai.');
+      recordTimerRef.current = window.setInterval(() => {
+        setRecordSeconds((s) => s + 1);
+      }, 1000);
+    } catch {
+      setLiveMsg('Izin mikrofon ditolak atau perangkat audio tidak tersedia.');
+    }
+  };
+
+  const shareSetoranWhatsApp = () => {
+    const surahInfo = ayahs[0] ? `${ayahs[0].surahEnglishName} (Hal. ${pageNum})` : `Halaman ${pageNum}`;
+    const text =
+      `*Catatan Setoran Mushaf RihlahQu*%0A` +
+      `• Nama: ${encodeURIComponent(profile.name)}${isSekolah ? ` (Kelas ${encodeURIComponent(profile.classNum)})` : ''}%0A` +
+      `• Halaman: ${encodeURIComponent(surahInfo)}%0A` +
+      `• Mode: ${practiceMode}%0A` +
+      `• Progres kata terbuka: ${Math.min(pos, flatWords.length)}/${flatWords.length} (dibantu ${helpedCount})`;
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && filteredSurahs.length > 0) {
       const target = filteredSurahs[0];
       setSurah(target.number);
-      const nextTo = Math.min(target.numberOfAyahs, 7);
-      setFromAyah(1);
-      setToAyah(nextTo);
-      loadRange(target.number, 1, nextTo);
+      handleJumpBySurah(target.number, 1);
     }
   };
 
-  const handleToggleBookmark = (ayahNum: number, group: BookmarkGroup) => {
-    const updated = toggleBookmark(surah, currentSurahName, ayahNum, group);
+  const handleToggleBookmark = (item: AyahItem, group: BookmarkGroup) => {
+    const updated = toggleBookmark(item.surahNumber, item.surahEnglishName, item.numberInSurah, group);
     setBookmarks(updated);
   };
 
@@ -243,51 +815,189 @@ export function MushafPage({ showArti }: MushafPageProps) {
   };
 
   const handleJumpBookmark = (b: MushafBookmark) => {
-    const meta = surahs.find((s) => s.number === b.surah);
-    const maxAyah = meta ? meta.numberOfAyahs : b.ayah;
-    const nextTo = Math.min(maxAyah, b.ayah + 6);
     setSurah(b.surah);
-    setFromAyah(b.ayah);
-    setToAyah(nextTo);
     setBookmarkPanelOpen(false);
-    loadRange(b.surah, b.ayah, nextTo);
+    handleJumpBySurah(b.surah, b.ayah);
   };
 
-  const isAyahBookmarked = (ayahNum: number) =>
-    bookmarks.some((b) => b.surah === surah && b.ayah === ayahNum);
+  const isAyahBookmarked = (sNum: number, ayahNum: number) =>
+    bookmarks.some((b) => b.surah === sNum && b.ayah === ayahNum);
 
-  const isAyahInGroup = (ayahNum: number, group: BookmarkGroup) =>
-    bookmarks.some((b) => b.surah === surah && b.ayah === ayahNum && b.group === group);
+  const isAyahInGroup = (sNum: number, ayahNum: number, group: BookmarkGroup) =>
+    bookmarks.some((b) => b.surah === sNum && b.ayah === ayahNum && b.group === group);
+
+  // Render kata pada halaman mushaf (mendukung mode Tilawah, Hafalan, dan Tirukan)
+  let runningWordCounter = 0;
+  const renderPageWords = (item: AyahItem) => {
+    const rawList = item.arab.split(/\s+/).filter(Boolean);
+    const useTajwid = item.tajwidWords && item.tajwidWords.length === rawList.length;
+    const count = useTajwid ? item.tajwidWords!.length : rawList.length;
+    const nodes = [];
+
+    for (let wIdx = 0; wIdx < count; wIdx++) {
+      const gIdx = runningWordCounter++;
+      const wordKey = `${item.surahNumber}:${item.numberInSurah}:${wIdx}`;
+      const audioActive = playingWord === wordKey;
+      const isHafalanHidden =
+        practiceMode === 'hafalan' && !peekAll && gIdx >= pos;
+      const isCurrentTarget =
+        (practiceMode === 'hafalan' || practiceMode === 'tirukan') && gIdx === pos;
+      const isDone =
+        (practiceMode === 'hafalan' || practiceMode === 'tirukan') && gIdx < pos;
+
+      nodes.push(
+        <button
+          key={wIdx}
+          type="button"
+          onClick={() => {
+            if (!isHafalanHidden) playWordAudio(item.surahNumber, item.numberInSurah, wIdx);
+          }}
+          title={isHafalanHidden ? 'Kata tersembunyi' : 'Ketuk untuk mendengar pelafalan kata ini'}
+          className={`mx-[2px] inline rounded-md px-[2px] transition ${
+            audioActive
+              ? 'bg-[#0F4C43]/20 ring-1 ring-[#0F4C43]'
+              : isHafalanHidden
+                ? 'select-none border-b border-[#0F4C43]/40 bg-[#E6EFEA] text-transparent'
+                : isCurrentTarget
+                  ? 'border-b-[3px] border-[#D49B22] bg-[#FFC928]/20'
+                  : isDone
+                    ? 'hover:bg-[#0F4C43]/10'
+                    : 'hover:bg-[#0F4C43]/10'
+          }`}
+        >
+          {useTajwid && tajwidOn && !isHafalanHidden
+            ? item.tajwidWords![wIdx].map((seg, sIdx) => (
+                <span key={sIdx} className={seg.code ? `tq-${seg.code}` : undefined}>
+                  {seg.text}
+                </span>
+              ))
+            : useTajwid
+              ? item.tajwidWords![wIdx].map((s) => s.text).join('')
+              : rawList[wIdx]}
+        </button>
+      );
+    }
+    return nodes;
+  };
 
   return (
     <div className="space-y-4 pb-28">
-      <div className="rounded-2xl border border-amber-500/20 bg-[#101e36] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-extrabold text-amber-200">Mushaf &amp; Warna Tajwid</h2>
-            <p className="mt-1 text-sm text-slate-300">
-              Cari surah, ketuk <strong className="text-white">kata Arab</strong> untuk mendengar pelafalan per kata, atau simpan ke bookmark.
-            </p>
+      {/* 4 Mode Terpadu di Mushaf */}
+      <div
+        role="tablist"
+        aria-label="Mode Mushaf"
+        className="grid grid-cols-4 gap-1.5 rounded-[18px] border border-[#2A3550] bg-[#111E36] p-1.5"
+      >
+        {(
+          [
+            { id: 'tilawah', label: 'Tilawah', icon: BookOpen },
+            { id: 'hafalan', label: 'Hafalan', icon: EyeOff },
+            { id: 'tirukan', label: 'Tirukan', icon: Headphones },
+            { id: 'rekam', label: 'Rekam', icon: Mic },
+          ] as const
+        ).map((m) => {
+          const Icon = m.icon;
+          const active = practiceMode === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => handlePracticeModeChange(m.id)}
+              className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[12px] px-1.5 py-1.5 text-[11px] font-bold transition sm:flex-row sm:text-xs ${
+                active
+                  ? 'bg-[#FFC928] text-[#0B1528]'
+                  : 'text-[#B8C2D6] hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{m.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Pintasan Ayat Bab 6 khusus Siswa PAI Sekolah */}
+      {bab6Shortcuts.length > 0 && (
+        <div className="rounded-[18px] border border-[#FFC928]/35 bg-[#111E36] px-4 py-3">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[#FFC928]">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Pintasan Ayat Bab 6 (Kelas {studentGrade} Genap)</span>
           </div>
+          <div className="flex flex-wrap gap-2">
+            {bab6Shortcuts.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => {
+                  setSurah(v.surah);
+                  handleJumpBySurah(v.surah, v.ayah);
+                }}
+                className="min-h-[34px] rounded-full border border-[#FFC928]/40 bg-[#0B1528] px-3 text-xs font-bold text-white hover:border-[#FFC928] hover:text-[#FFC928]"
+              >
+                {v.nama}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Header Kontrol Mushaf */}
+      <div className="rounded-[20px] border border-[#2A3550] bg-[#111E36] p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            {practiceMode === 'tilawah' && (
+              <div className="flex rounded-[12px] border border-[#2A3550] bg-[#0B1528] p-1">
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('page')}
+                  aria-pressed={viewMode === 'page'}
+                  className={`flex min-h-[36px] items-center gap-1.5 rounded-[9px] px-3 text-xs font-bold transition ${
+                    viewMode === 'page'
+                      ? 'bg-[#FFC928] text-[#0B1528]'
+                      : 'text-[#B8C2D6] hover:text-white'
+                  }`}
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Per Lembar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleViewModeChange('ayah')}
+                  aria-pressed={viewMode === 'ayah'}
+                  className={`flex min-h-[36px] items-center gap-1.5 rounded-[9px] px-3 text-xs font-bold transition ${
+                    viewMode === 'ayah'
+                      ? 'bg-[#FFC928] text-[#0B1528]'
+                      : 'text-[#B8C2D6] hover:text-white'
+                  }`}
+                >
+                  <List className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Per Ayat</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => setBookmarkPanelOpen((v) => !v)}
             aria-expanded={bookmarkPanelOpen}
-            className="interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-500/25"
+            className="interactive-card flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[#FFC928]/40 bg-[#FFC928]/15 px-3 text-xs font-bold text-[#FFC928]"
           >
             <Bookmark className="h-4 w-4" aria-hidden="true" />
             <span>Bookmark ({bookmarks.length})</span>
           </button>
         </div>
 
-        {/* Pencarian Surah */}
-        <div className="mt-4">
-          <label htmlFor="mushaf-search" className="sr-only">
-            Cari nama atau nomor surah
-          </label>
-          <div className="relative">
+        {/* Pencarian & Pilih Surah / Halaman */}
+        <div className="mt-3 grid gap-2.5 sm:grid-cols-12">
+          <div className="relative sm:col-span-5">
+            <label htmlFor="mushaf-search" className="sr-only">
+              Cari nama atau nomor surah
+            </label>
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#B8C2D6]"
               aria-hidden="true"
             />
             <input
@@ -296,35 +1006,32 @@ export function MushafPage({ showArti }: MushafPageProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleSearchKeyDown}
-              placeholder="Cari nama atau nomor surah (mis. Yasin atau 36), lalu Enter"
-              className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-400"
+              placeholder="Cari surah (mis. Yasin / 36)"
+              className="min-h-[44px] w-full rounded-[12px] border border-[#2A3550] bg-[#0B1528] py-2 pl-9 pr-3 text-sm text-white placeholder:text-[#B8C2D6]/70"
             />
           </div>
-        </div>
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-4">
-          <div className="sm:col-span-2">
-            <label htmlFor="mushaf-surah" className="mb-1 block text-xs font-semibold text-slate-300">
-              Surah
-            </label>
+          <div className="sm:col-span-5">
             <select
-              id="mushaf-surah"
+              aria-label="Pilih surah"
               value={surah}
               onChange={(e) => {
                 const nextSurah = Number(e.target.value);
                 setSurah(nextSurah);
-                const meta = surahs.find((s) => s.number === nextSurah);
-                if (meta) {
+                if (viewMode === 'page') {
+                  handleJumpBySurah(nextSurah, 1);
+                } else {
+                  const meta = surahs.find((s) => s.number === nextSurah);
                   setFromAyah(1);
-                  setToAyah(Math.min(meta.numberOfAyahs, 7));
+                  setToAyah(meta ? Math.min(meta.numberOfAyahs, 7) : 7);
                 }
               }}
-              className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] px-3 py-2 text-sm text-white"
+              className="min-h-[44px] w-full rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-3 py-2 text-sm text-white"
             >
               {surahs.length === 0 ? (
                 <option value={1}>1. Al-Fatihah</option>
               ) : filteredSurahs.length === 0 ? (
-                <option value={surah}>Tidak ada surah yang cocok</option>
+                <option value={surah}>Tidak ada surah cocok</option>
               ) : (
                 filteredSurahs.map((s) => (
                   <option key={s.number} value={s.number}>
@@ -335,117 +1042,284 @@ export function MushafPage({ showArti }: MushafPageProps) {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label htmlFor="mushaf-from" className="mb-1 block text-xs font-semibold text-slate-300">
-                Dari Ayat
-              </label>
+          <div className="sm:col-span-2">
+            {viewMode === 'page' ? (
+              <div className="flex items-center gap-1">
+                <span className="text-xs font-semibold text-[#B8C2D6]">Hal.</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={604}
+                  value={pageNum}
+                  aria-label="Nomor halaman mushaf"
+                  onChange={(e) => setPageNum(Number(e.target.value) || 1)}
+                  onKeyDown={(e) => e.key === 'Enter' && loadMushafPage(pageNum)}
+                  className="min-h-[44px] w-full rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-2 text-center text-sm text-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => loadMushafPage(pageNum)}
+                  className="min-h-[44px] rounded-[12px] bg-[#FFC928] px-3 text-xs font-extrabold text-[#0B1528]"
+                >
+                  Ke
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => loadRange()}
+                disabled={loading}
+                className="flex min-h-[44px] w-full items-center justify-center rounded-[12px] bg-[#FFC928] px-3 text-xs font-extrabold text-[#0B1528]"
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : 'Muat'}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Kontrol rentang khusus mode Per Ayat */}
+        {viewMode === 'ayah' && practiceMode === 'tilawah' && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#B8C2D6]">
+            <label className="flex items-center gap-1.5">
+              <span>Dari Ayat:</span>
               <input
-                id="mushaf-from"
                 type="number"
                 min={1}
                 value={fromAyah}
                 onChange={(e) => setFromAyah(Number(e.target.value) || 1)}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] px-3 py-2 text-sm text-white"
+                className="min-h-[38px] w-16 rounded-lg border border-[#2A3550] bg-[#0B1528] px-2 text-white"
               />
-            </div>
-            <div>
-              <label htmlFor="mushaf-to" className="mb-1 block text-xs font-semibold text-slate-300">
-                Sampai
-              </label>
+            </label>
+            <label className="flex items-center gap-1.5">
+              <span>Sampai:</span>
               <input
-                id="mushaf-to"
                 type="number"
                 min={1}
                 value={toAyah}
                 onChange={(e) => setToAyah(Number(e.target.value) || 1)}
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] px-3 py-2 text-sm text-white"
+                className="min-h-[38px] w-16 rounded-lg border border-[#2A3550] bg-[#0B1528] px-2 text-white"
               />
-            </div>
-          </div>
-
-          <div className="flex items-end">
+            </label>
             <button
               type="button"
-              onClick={() => loadRange()}
-              disabled={loading}
-              className="interactive-card flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-300"
+              onClick={() => setShowArtiLocal((v) => !v)}
+              aria-pressed={showArtiLocal}
+              className={`min-h-[38px] rounded-lg border px-3 text-xs font-bold ${
+                showArtiLocal
+                  ? 'border-[#4EE6A8]/50 bg-[#4EE6A8]/15 text-[#4EE6A8]'
+                  : 'border-[#2A3550] bg-[#0B1528] text-[#B8C2D6]'
+              }`}
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : 'Tampilkan'}
+              Arti: {showArtiLocal ? 'Tampil' : 'Sembunyi'}
             </button>
           </div>
-        </div>
-
-        {errorMsg && (
-          <p role="alert" className="mt-3 text-sm font-medium text-rose-400">
-            {errorMsg}
-          </p>
         )}
 
-        {tajwidNotice && (
-          <p role="status" className="mt-2 text-xs text-amber-200/90">
-            {tajwidNotice}
-          </p>
-        )}
-
-        {audioNotice && (
-          <p role="status" className="mt-2 text-xs text-rose-300">
-            {audioNotice}
-          </p>
-        )}
-
-        <div className="mt-4 flex flex-wrap items-end gap-2.5">
-          <div>
-            <label htmlFor="mushaf-qari" className="mb-1 block text-xs font-semibold text-slate-300">
-              Qari Audio
-            </label>
-            <select
-              id="mushaf-qari"
-              value={qari}
-              onChange={(e) => setQari(e.target.value as QariId)}
-              className="min-h-[44px] rounded-xl border border-white/15 bg-[#0a1628] px-3 py-2 text-sm text-amber-200"
-            >
-              {QARI_OPTIONS.map((q) => (
-                <option key={q.id} value={q.id}>
-                  {q.label}
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Qari & Warna Tajwid */}
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#2A3550] pt-3">
+          <select
+            aria-label="Qari Audio"
+            value={qari}
+            onChange={(e) => setQari(e.target.value as QariId)}
+            className="min-h-[40px] rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-3 text-xs font-semibold text-[#FFC928]"
+          >
+            {QARI_OPTIONS.map((q) => (
+              <option key={q.id} value={q.id}>
+                {q.label}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             onClick={() => setTajwidOn((v) => !v)}
             aria-pressed={tajwidOn}
-            className={`interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold ${
+            className={`flex min-h-[40px] items-center gap-1.5 rounded-[12px] border px-3 text-xs font-bold ${
               tajwidOn
-                ? 'border-amber-400/50 bg-amber-500/20 text-amber-200'
-                : 'border-white/15 bg-[#0a1628] text-slate-300'
+                ? 'border-[#4EE6A8]/60 bg-[#4EE6A8]/15 text-[#4EE6A8]'
+                : 'border-[#2A3550] bg-[#0B1528] text-[#B8C2D6]'
             }`}
           >
-            <Palette className="h-4 w-4" aria-hidden="true" />
+            <Palette className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Warna Tajwid: {tajwidOn ? 'Aktif' : 'Mati'}</span>
           </button>
         </div>
 
-        {tajwidOn && (
-          <div
-            className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-white/10 pt-3"
-            aria-label="Keterangan warna tajwid"
-          >
-            {TAJWID_LEGEND_ITEMS.map((item) => (
-              <span
-                key={item.cls}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#0a1628] px-2.5 py-1 text-xs font-medium text-slate-200"
+        {/* Panel Kontrol Khusus Hafalan / Tirukan / Rekam */}
+        {practiceMode !== 'tilawah' && (
+          <div className="mt-3 space-y-3 border-t border-[#2A3550] pt-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {practiceMode === 'hafalan' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => (listening ? stopAll() : startSpeechTracking())}
+                    className={`flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-xs font-extrabold ${
+                      listening
+                        ? 'animate-pulse bg-[#FF7A6B] text-[#0B1528]'
+                        : 'bg-[#FFC928] text-[#0B1528]'
+                    }`}
+                  >
+                    <Mic className="h-4 w-4" aria-hidden="true" />
+                    <span>{listening ? 'Hentikan' : 'Mulai Baca Hafalan'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (pos < flatWords.length) {
+                        const next = pos + 1;
+                        setPos(next);
+                        posRef.current = next;
+                        setHelpedCount((c) => c + 1);
+                      }
+                    }}
+                    disabled={pos >= flatWords.length}
+                    className="flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[#4EE6A8] bg-[#4EE6A8]/12 px-3 text-xs font-bold text-[#4EE6A8] disabled:opacity-40"
+                  >
+                    <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                    <span>Bantu 1 Kata</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPeekAll((v) => !v)}
+                    className="flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-3 text-xs font-bold text-white"
+                  >
+                    {peekAll ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    <span>{peekAll ? 'Sembunyikan' : 'Lihat Semua'}</span>
+                  </button>
+                </>
+              )}
+
+              {practiceMode === 'tirukan' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => (tirukanActive ? stopAll() : runTirukanStep(0, 1))}
+                    className={`flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-xs font-extrabold ${
+                      tirukanActive
+                        ? 'bg-[#FF7A6B] text-[#0B1528]'
+                        : 'bg-[#FFC928] text-[#0B1528]'
+                    }`}
+                  >
+                    {tirukanActive ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    <span>{tirukanActive ? 'Hentikan' : 'Mulai Tirukan Qari'}</span>
+                  </button>
+                  {tirukanActive && tirukanRangeIdx + 1 < ayahRanges.length && (
+                    <button
+                      type="button"
+                      onClick={() => runTirukanStep(tirukanRangeIdx + 1, 1)}
+                      className="flex min-h-[44px] items-center gap-1 rounded-[12px] border border-[#FFC928]/50 bg-[#0B1528] px-3 text-xs font-bold text-[#FFC928]"
+                    >
+                      <span>Lewati →</span>
+                    </button>
+                  )}
+                  <select
+                    aria-label="Maksimal pengulangan per ayat"
+                    value={maxRepeat}
+                    onChange={(e) => setMaxRepeat(Number(e.target.value))}
+                    className="min-h-[44px] rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-2.5 text-xs text-white"
+                  >
+                    <option value={1}>Ulang 1x</option>
+                    <option value={3}>Ulang 3x</option>
+                    <option value={5}>Ulang 5x</option>
+                    <option value={0}>Sampai sesuai</option>
+                  </select>
+                </>
+              )}
+
+              {practiceMode === 'rekam' && (
+                <button
+                  type="button"
+                  onClick={toggleRecording}
+                  className={`flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-xs font-extrabold ${
+                    recording
+                      ? 'animate-pulse bg-[#FF7A6B] text-[#0B1528]'
+                      : 'bg-[#FFC928] text-[#0B1528]'
+                  }`}
+                >
+                  {recording ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                  <span>{recording ? `Hentikan (${recordSeconds} dtk)` : 'Rekam Halaman Ini'}</span>
+                </button>
+              )}
+
+              {(practiceMode === 'hafalan' || practiceMode === 'tirukan') && (
+                <>
+                  <select
+                    aria-label="Ketelitian pelacak suara"
+                    value={threshold}
+                    onChange={(e) => setThreshold(Number(e.target.value))}
+                    className="min-h-[44px] rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-2.5 text-xs text-white"
+                  >
+                    {SENSITIVITY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        Ketelitian: {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => resetPracticeState()}
+                    className="flex min-h-[44px] items-center gap-1 rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-3 text-xs font-semibold text-[#B8C2D6]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Ulangi</span>
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={shareSetoranWhatsApp}
+                className="flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[#4EE6A8]/50 bg-[#4EE6A8]/12 px-3 text-xs font-bold text-[#4EE6A8]"
               >
-                <span
-                  aria-hidden="true"
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: item.color }}
-                />
-                {item.label}
-              </span>
-            ))}
+                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Bagikan WA</span>
+              </button>
+            </div>
+
+            {recordedUrl && practiceMode === 'rekam' && (
+              <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[#4EE6A8]/40 bg-[#0B1528] p-2.5">
+                <audio controls src={recordedUrl} className="h-9 flex-1" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    URL.revokeObjectURL(recordedUrl);
+                    setRecordedUrl(null);
+                    setRecordSeconds(0);
+                  }}
+                  aria-label="Hapus rekaman"
+                  className="p-2 text-[#FF7A6B]"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            {liveMsg && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="rounded-[12px] bg-[#0B1528] px-3.5 py-2.5 text-xs text-[#B8C2D6]"
+              >
+                {liveMsg}
+              </p>
+            )}
           </div>
+        )}
+
+        {errorMsg && (
+          <p role="alert" className="mt-2 text-sm font-medium text-[#FF7A6B]">
+            {errorMsg}
+          </p>
+        )}
+        {tajwidNotice && (
+          <p role="status" className="mt-1 text-xs text-[#FFC928]">
+            {tajwidNotice}
+          </p>
+        )}
+        {audioNotice && (
+          <p role="status" className="mt-1 text-xs text-[#FF7A6B]">
+            {audioNotice}
+          </p>
         )}
       </div>
 
@@ -453,53 +1327,46 @@ export function MushafPage({ showArti }: MushafPageProps) {
       {bookmarkPanelOpen && (
         <section
           aria-label="Daftar Bookmark 3 Kelompok"
-          className="rounded-2xl border border-amber-500/30 bg-[#101e36] p-5"
+          className="rounded-[20px] border border-[#FFC928]/40 bg-[#111E36] p-5"
         >
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-extrabold text-amber-200">Daftar Bookmark</h3>
+            <h3 className="text-base font-extrabold text-[#FFC928]">Daftar Bookmark</h3>
             <button
               type="button"
               onClick={() => setBookmarkPanelOpen(false)}
               aria-label="Tutup daftar bookmark"
-              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-white/10 text-slate-200 hover:bg-white/20"
+              className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg bg-white/10 text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-
-          <div className="space-y-4">
+          <div className="space-y-3">
             {BOOKMARK_GROUPS.map((grp) => {
               const items = bookmarks.filter((b) => b.group === grp.id);
               return (
                 <div key={grp.id}>
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${grp.badgeClass}`}>
-                      {grp.label} ({items.length})
-                    </span>
-                  </div>
-                  {items.length === 0 ? (
-                    <p className="text-xs text-slate-400">
-                      Belum ada ayat disimpan di kelompok {grp.label}.
-                    </p>
-                  ) : (
-                    <div className="space-y-2">
+                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${grp.badgeClass}`}>
+                    {grp.label} ({items.length})
+                  </span>
+                  {items.length > 0 && (
+                    <div className="mt-2 space-y-1.5">
                       {items.map((b) => (
                         <div
                           key={`${b.surah}-${b.ayah}-${b.group}`}
-                          className="flex items-center justify-between gap-2 rounded-xl bg-[#0a1628] px-3 py-2"
+                          className="flex items-center justify-between rounded-xl bg-[#0B1528] px-3 py-2"
                         >
                           <button
                             type="button"
                             onClick={() => handleJumpBookmark(b)}
-                            className="flex-1 text-left text-sm font-semibold text-white hover:text-amber-300"
+                            className="flex-1 text-left text-sm font-semibold text-white hover:text-[#FFC928]"
                           >
                             {b.surah}. {b.surahName} — Ayat {b.ayah}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRemoveBookmark(b)}
-                            aria-label={`Hapus bookmark ${b.surahName} ayat ${b.ayah} dari ${grp.label}`}
-                            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-rose-300 hover:bg-rose-500/20"
+                            aria-label="Hapus bookmark"
+                            className="text-[#FF7A6B]"
                           >
                             <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
@@ -514,143 +1381,185 @@ export function MushafPage({ showArti }: MushafPageProps) {
         </section>
       )}
 
-      {/* Daftar Ayat */}
-      <div className="space-y-3">
-        {ayahs.map((item) => {
-          const saved = isAyahBookmarked(item.numberInSurah);
-          const pickerOpen = pickingAyah === item.numberInSurah;
-          return (
-            <article
-              key={item.numberInSurah}
-              className="rounded-2xl border border-white/10 bg-[#101e36] p-5"
+      {/* === MUSHAF PER LEMBAR (KERTAS PUTIH/KREM #FFFDF4) === */}
+      {(viewMode === 'page' || practiceMode !== 'tilawah') && (
+        <section
+          aria-label={`Halaman Mushaf ${pageNum}`}
+          className="mushaf-paper mx-auto max-w-3xl rounded-[18px] border-[4px] border-double border-[#0F4C43] bg-[#FFFDF4] p-5 text-[#17302A] shadow-xl sm:p-8"
+        >
+          <div className="mb-4 flex items-center justify-between border-b border-[#0F4C43]/25 pb-2.5 text-xs font-bold text-[#0F4C43]">
+            <span>Halaman {pageNum} / 604</span>
+            <span>{ayahs[0] ? `${ayahs[0].surahNumber}. ${ayahs[0].surahEnglishName}` : ''}</span>
+          </div>
+
+          {loading ? (
+            <div className="flex min-h-[280px] items-center justify-center gap-2 text-sm font-semibold text-[#0F4C43]">
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              Memuat lembar mushaf...
+            </div>
+          ) : (
+            <div
+              dir="rtl"
+              className="font-arabic text-justify text-[28px] leading-[2.45] text-[#17302A] [text-align-last:center] sm:text-[32px]"
             >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-amber-500/20 px-3 py-1 text-sm font-bold text-amber-300">
-                  Ayat {item.numberInSurah}
-                </span>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPickingAyah(pickerOpen ? null : item.numberInSurah)}
-                    aria-label={`Bookmark ayat ${item.numberInSurah}`}
-                    aria-expanded={pickerOpen}
-                    className={`interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold ${
-                      saved
-                        ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
-                        : 'border-white/15 bg-white/5 text-slate-200 hover:bg-white/15'
-                    }`}
-                  >
-                    {saved ? (
-                      <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Bookmark className="h-4 w-4" aria-hidden="true" />
+              {ayahs.map((item, idx) => {
+                const isNewSurah = item.numberInSurah === 1;
+                const showBasmalah = isNewSurah && item.surahNumber !== 1 && item.surahNumber !== 9;
+                return (
+                  <span key={`${item.surahNumber}-${item.numberInSurah}-${idx}`}>
+                    {isNewSurah && (
+                      <div className="my-4 rounded-xl border-[3px] border-double border-[#0F4C43] bg-[#F2F7F5] py-1.5 text-center text-2xl font-bold text-[#0F4C43]">
+                        {item.surahArabicName}
+                      </div>
                     )}
-                    <span className="hidden sm:inline">{saved ? 'Tersimpan' : 'Bookmark'}</span>
-                  </button>
+                    {showBasmalah && (
+                      <div className="mb-3 text-center text-[26px] text-[#17302A]">
+                        بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                      </div>
+                    )}
+                    {renderPageWords(item)}
+                    <button
+                      type="button"
+                      onClick={() => playAyahAudio(item.surahNumber, item.numberInSurah)}
+                      title={`Putar tilawah ${item.surahEnglishName} ayat ${item.numberInSurah}`}
+                      className={`mx-1.5 inline-flex h-9 min-w-[36px] items-center justify-center rounded-full border-[2.5px] border-double px-1 text-[17px] leading-none transition ${
+                        playingAyahKey === `${item.surahNumber}:${item.numberInSurah}`
+                          ? 'border-[#0F4C43] bg-[#0F4C43] text-white'
+                          : 'border-[#0F4C43]/70 text-[#0F4C43] hover:bg-[#0F4C43]/10'
+                      }`}
+                    >
+                      {item.numberInSurah.toLocaleString('ar-EG')}
+                    </button>{' '}
+                  </span>
+                );
+              })}
+            </div>
+          )}
 
-                  <button
-                    type="button"
-                    onClick={() => playAyahAudio(item.numberInSurah)}
-                    aria-label={`Putar tilawah ayat ${item.numberInSurah}`}
-                    className={`interactive-card flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold ${
-                      playingAyah === item.numberInSurah
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'bg-white/10 text-amber-200 hover:bg-white/20'
-                    }`}
-                  >
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
-                    <span>{playingAyah === item.numberInSurah ? 'Hentikan' : 'Putar Tilawah'}</span>
-                  </button>
-                </div>
-              </div>
+          {tajwidOn && (
+            <div
+              className="mt-6 flex flex-wrap justify-center gap-x-3 gap-y-1.5 border-t border-[#0F4C43]/20 pt-3 text-[11px] font-semibold text-[#17302A]"
+              aria-label="Legenda warna tajwid"
+            >
+              {PAPER_LEGEND.map((item) => (
+                <span key={item.label} className="inline-flex items-center gap-1">
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  {item.label}
+                </span>
+              ))}
+            </div>
+          )}
 
-              {pickerOpen && (
-                <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#0a1628] p-3">
-                  <span className="text-xs font-semibold text-slate-300">Simpan ke:</span>
-                  {BOOKMARK_GROUPS.map((grp) => {
-                    const active = isAyahInGroup(item.numberInSurah, grp.id);
-                    return (
-                      <button
-                        key={grp.id}
-                        type="button"
-                        onClick={() => handleToggleBookmark(item.numberInSurah, grp.id)}
-                        className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-bold transition ${
-                          active
-                            ? grp.badgeClass
-                            : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/15'
-                        }`}
-                      >
-                        {active ? '✓ ' : '+ '}
-                        {grp.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+          <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#0F4C43]/20 pt-4">
+            <button
+              type="button"
+              disabled={pageNum <= 1 || loading}
+              onClick={() => loadMushafPage(pageNum - 1)}
+              className="flex min-h-[44px] items-center gap-1 rounded-xl border border-[#0F4C43]/40 bg-[#F2F7F5] px-4 text-xs font-bold text-[#0F4C43] hover:bg-[#E2EFEA] disabled:opacity-40"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Sebelumnya</span>
+            </button>
+            <span className="text-xs font-extrabold text-[#0F4C43]">Hal. {pageNum}</span>
+            <button
+              type="button"
+              disabled={pageNum >= 604 || loading}
+              onClick={() => loadMushafPage(pageNum + 1)}
+              className="flex min-h-[44px] items-center gap-1 rounded-xl border border-[#0F4C43]/40 bg-[#F2F7F5] px-4 text-xs font-bold text-[#0F4C43] hover:bg-[#E2EFEA] disabled:opacity-40"
+            >
+              <span>Berikutnya</span>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
 
-              {/* Teks Arab per kata (bisa diketuk untuk audio wbw) */}
-              <div
-                className="font-arabic text-right text-3xl leading-[2.45] text-white"
-                aria-label={`Teks Arab ayat ${item.numberInSurah}. Ketuk kata untuk mendengar audio per kata.`}
+      {/* === MODE PER AYAT (DENGAN TERJEMAHAN & BOOKMARK) === */}
+      {viewMode === 'ayah' && practiceMode === 'tilawah' && (
+        <div className="space-y-3">
+          {ayahs.map((item) => {
+            const key = `${item.surahNumber}:${item.numberInSurah}`;
+            const saved = isAyahBookmarked(item.surahNumber, item.numberInSurah);
+            const pickerOpen = pickingAyahKey === key;
+            return (
+              <article
+                key={key}
+                className="mushaf-paper rounded-[20px] border-[2px] border-[#0F4C43]/50 bg-[#FFFDF4] p-5 text-[#17302A]"
               >
-                {item.tajwidWords && tajwidOn
-                  ? item.tajwidWords.map((segs, wIdx) => {
-                      const wordKey = `${item.numberInSurah}:${wIdx}`;
-                      const active = playingWord === wordKey;
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full bg-[#0F4C43]/10 px-3 py-1 text-xs font-bold text-[#0F4C43]">
+                    {item.surahEnglishName} : {item.numberInSurah}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPickingAyahKey(pickerOpen ? null : key)}
+                      className={`flex min-h-[40px] items-center gap-1 rounded-xl border px-3 text-xs font-bold ${
+                        saved
+                          ? 'border-[#0F4C43] bg-[#0F4C43]/15 text-[#0F4C43]'
+                          : 'border-[#0F4C43]/30 text-[#0F4C43]'
+                      }`}
+                    >
+                      {saved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+                      <span>{saved ? 'Tersimpan' : 'Bookmark'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => playAyahAudio(item.surahNumber, item.numberInSurah)}
+                      className={`flex min-h-[40px] items-center gap-1 rounded-xl px-3.5 text-xs font-bold ${
+                        playingAyahKey === key
+                          ? 'bg-[#0F4C43] text-white'
+                          : 'bg-[#0F4C43]/10 text-[#0F4C43] hover:bg-[#0F4C43]/20'
+                      }`}
+                    >
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                      <span>{playingAyahKey === key ? 'Hentikan' : 'Putar'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {pickerOpen && (
+                  <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-[#0F4C43]/10 p-2.5">
+                    <span className="text-xs font-semibold text-[#0F4C43]">Simpan ke:</span>
+                    {BOOKMARK_GROUPS.map((grp) => {
+                      const active = isAyahInGroup(item.surahNumber, item.numberInSurah, grp.id);
                       return (
                         <button
-                          key={wIdx}
+                          key={grp.id}
                           type="button"
-                          onClick={() => playWordAudio(item.numberInSurah, wIdx)}
-                          title="Ketuk untuk mendengar pelafalan kata ini"
-                          className={`mx-1 inline-block rounded-lg px-1 transition ${
+                          onClick={() => handleToggleBookmark(item, grp.id)}
+                          className={`rounded-full border px-3 py-1 text-xs font-bold ${
                             active
-                              ? 'bg-emerald-500/25 ring-1 ring-emerald-400'
-                              : 'hover:bg-white/10'
+                              ? 'border-[#0F4C43] bg-[#0F4C43] text-white'
+                              : 'border-[#0F4C43]/40 text-[#0F4C43]'
                           }`}
                         >
-                          {segs.map((seg, sIdx) => (
-                            <span key={sIdx} className={seg.code ? `tq-${seg.code}` : undefined}>
-                              {seg.text}
-                            </span>
-                          ))}
+                          {active ? '✓ ' : '+ '}
+                          {grp.label}
                         </button>
                       );
-                    })
-                  : item.arab
-                      .split(/\s+/)
-                      .filter(Boolean)
-                      .map((w, wIdx) => {
-                        const wordKey = `${item.numberInSurah}:${wIdx}`;
-                        const active = playingWord === wordKey;
-                        return (
-                          <button
-                            key={wIdx}
-                            type="button"
-                            onClick={() => playWordAudio(item.numberInSurah, wIdx)}
-                            title="Ketuk untuk mendengar pelafalan kata ini"
-                            className={`mx-1 inline-block rounded-lg px-1 transition ${
-                              active
-                                ? 'bg-emerald-500/25 ring-1 ring-emerald-400'
-                                : 'hover:bg-white/10'
-                            }`}
-                          >
-                            {w}
-                          </button>
-                        );
-                      })}
-              </div>
+                    })}
+                  </div>
+                )}
 
-              {showArti && item.indo && (
-                <p className="mt-3 border-t border-white/10 pt-3 text-sm leading-relaxed text-slate-200">
-                  {item.indo}
-                </p>
-              )}
-            </article>
-          );
-        })}
-      </div>
+                <div className="font-arabic text-right text-3xl leading-[2.45] text-[#17302A]">
+                  {renderPageWords(item)}
+                </div>
+
+                {showArtiLocal && item.indo && (
+                  <p className="mt-3 border-t border-[#0F4C43]/15 pt-3 text-sm leading-relaxed text-[#2F4640]">
+                    {item.indo}
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

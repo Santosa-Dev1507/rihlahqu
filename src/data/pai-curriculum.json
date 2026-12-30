@@ -154,7 +154,8 @@
           "terjemahan": "Tempat kembali"
         }
       ],
-      "kandungan": "Rasulullah SAW dan orang-orang beriman meyakini seluruh rukun iman (iman kepada Allah, malaikat, kitab-kitab, dan para rasul tanpa membeda-bedakan) serta bersikap Sami'na wa Atha'na (kami dengar dan kami taat)."
+      "kandungan": "Rasulullah SAW dan orang-orang beriman meyakini seluruh rukun iman (iman kepada Allah, malaikat, kitab-kitab, dan para rasul tanpa membeda-bedakan) serta bersikap Sami'na wa Atha'na (kami dengar dan kami taat).",
+      "semester": "Gasal"
     },
     "alhujurat15": {
       "id": "alhujurat15",
@@ -275,7 +276,8 @@
           "terjemahan": "Orang-orang yang benar"
         }
       ],
-      "kandungan": "Ciri orang mukmin sejati adalah beriman kepada Allah dan Rasul-Nya tanpa keraguan sedikit pun, lalu membuktikan keimanan tersebut dengan berjuang (berjihad) menggunakan harta dan jiwa di jalan Allah."
+      "kandungan": "Ciri orang mukmin sejati adalah beriman kepada Allah dan Rasul-Nya tanpa keraguan sedikit pun, lalu membuktikan keimanan tersebut dengan berjuang (berjihad) menggunakan harta dan jiwa di jalan Allah.",
+      "semester": "Gasal"
     },
     "albaqarah256": {
       "id": "albaqarah256",
@@ -443,7 +445,8 @@
           "terjemahan": "Maha Mengetahui"
         }
       ],
-      "kandungan": "Islam menjunjung tinggi kebebasan beragama dan melarang paksaan dalam memeluk agama, karena jalan kebenaran (hidayah) dan kesesatan sudah sangat jelas. Siapa yang beriman kepada Allah, ia berpegang pada tali yang sangat kuat."
+      "kandungan": "Islam menjunjung tinggi kebebasan beragama dan melarang paksaan dalam memeluk agama, karena jalan kebenaran (hidayah) dan kesesatan sudah sangat jelas. Siapa yang beriman kepada Allah, ia berpegang pada tali yang sangat kuat.",
+      "semester": "Gasal"
     },
     "almujadalah11": {
       "id": "almujadalah11",
@@ -634,7 +637,8 @@
           "terjemahan": "Maha Teliti"
         }
       ],
-      "kandungan": "Allah memerintahkan umat Islam menjaga adab di majelis ilmu (memberi kelapangan tempat duduk) dan menegaskan bahwa Allah akan mengangkat derajat orang-orang yang beriman dan berilmu pengetahuan beberapa derajat."
+      "kandungan": "Allah memerintahkan umat Islam menjaga adab di majelis ilmu (memberi kelapangan tempat duduk) dan menegaskan bahwa Allah akan mengangkat derajat orang-orang yang beriman dan berilmu pengetahuan beberapa derajat.",
+      "semester": "Gasal"
     },
     "azzumar9": {
       "id": "azzumar9",
@@ -792,7 +796,8 @@
           "terjemahan": "Akal sehat"
         }
       ],
-      "kandungan": "Ayat ini membandingkan orang yang taat beribadah di waktu malam dan takut akan akhirat dengan orang yang lalai, sekaligus menegaskan bahwa orang yang berilmu tidak sama kedudukannya dengan orang yang tidak berilmu."
+      "kandungan": "Ayat ini membandingkan orang yang taat beribadah di waktu malam dan takut akan akhirat dengan orang yang lalai, sekaligus menegaskan bahwa orang yang berilmu tidak sama kedudukannya dengan orang yang tidak berilmu.",
+      "semester": "Gasal"
     },
     "alqasas85": {
       "id": "alqasas85",
@@ -909,7 +914,8 @@
           "arab": "مُبِينٍ",
           "terjemahan": "Yang nyata"
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "annisa66": {
       "id": "annisa66",
@@ -1042,7 +1048,8 @@
           "arab": "تَثْبِيتًا",
           "terjemahan": "Lebih menguatkan"
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "attaubah122": {
       "id": "attaubah122",
@@ -1165,7 +1172,8 @@
           "arab": "يَحْذَرُونَ",
           "terjemahan": "Dapat menjaga diri"
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "aliimran200": {
       "id": "aliimran200",
@@ -1255,7 +1263,8 @@
           "arab": "تُفْلِحُونَ",
           "terjemahan": "Kamu beruntung"
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "albaqarah155": {
       "id": "albaqarah155",
@@ -1358,7 +1367,8 @@
           "arab": "ٱلصَّٰبِرِينَ",
           "terjemahan": "Orang-orang yang sabar"
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "albaqarah156": {
       "id": "albaqarah156",
@@ -1448,7 +1458,8 @@
           "arab": "رَٰجِعُونَ",
           "terjemahan": "Kami kembali"
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "aliimran102": {
       "id": "aliimran102",
@@ -1538,7 +1549,8 @@
           "arab": "مُسْلِمُونَ",
           "terjemahan": "Orang-orang muslim"
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "luqman33": {
       "id": "luqman33",
@@ -1673,7 +1685,8 @@
           "arab": "ٱلْغَرُورُ",
           "terjemahan": "Yang pandai menipu (setan)"
         }
-      ]
+      ],
+      "semester": "Genap"
     }
   },
   "DATA_TAJWID": {
@@ -1726,7 +1739,8 @@
           ],
           "penjelasan": "Huruf sesudah Al adalah Mim (م) — termasuk huruf Qamariyah. Lam dibaca jelas."
         }
-      ]
+      ],
+      "semester": "Gasal"
     },
     "alhujurat15": {
       "topik": "Alif Lam Qamariyah & Syamsiyah",
@@ -1788,7 +1802,8 @@
           ],
           "penjelasan": "Huruf sesudah Al adalah Shad (ص) — termasuk huruf Syamsiyah. Lam lebur, Shad dibaca bertasydid."
         }
-      ]
+      ],
+      "semester": "Gasal"
     },
     "albaqarah256": {
       "topik": "Lam Jalalah & Ra Tebal/Tipis",
@@ -1845,7 +1860,8 @@
           ],
           "penjelasan": "Huruf Ra sukun didahului harakat dhammah (عُـ) dibaca tebal (tafkhim)."
         }
-      ]
+      ],
+      "semester": "Gasal"
     },
     "almujadalah11": {
       "topik": "Hukum Tanda Waqaf",
@@ -1885,7 +1901,8 @@
           ],
           "penjelasan": "Tanda ۚ atau قلى (Al-Waqfu Aula) pada kata دَرَجَٰتٍ artinya berhenti lebih utama daripada melanjutkan."
         }
-      ]
+      ],
+      "semester": "Gasal"
     },
     "azzumar9": {
       "topik": "Hukum Tanda Waqaf",
@@ -1914,7 +1931,8 @@
           ],
           "penjelasan": "Tanda ۗ (قلى / Al-Waqfu Aula) pada kata يَعْلَمُونَ artinya berhenti lebih utama karena kalimat berikutnya adalah penjelas/kesimpulan."
         }
-      ]
+      ],
+      "semester": "Gasal"
     },
     "alqasas85": {
       "topik": "Nun Mati/Tanwin (QS. Al-Qasas: 85)",
@@ -1957,7 +1975,8 @@
           ],
           "penjelasan": "Tanwin kasrah bertemu huruf mim (م), melebur disertai dengung."
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "annisa66": {
       "topik": "Mim Mati & Nun Mati (QS. An-Nisa: 66)",
@@ -2000,7 +2019,8 @@
           ],
           "penjelasan": "Tanwin fathah bertemu huruf lam (ل), melebur tanpa dengung."
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "attaubah122": {
       "topik": "Nun Mati/Tanwin & Mim Mati (QS. At-Taubah: 122)",
@@ -2043,7 +2063,8 @@
           ],
           "penjelasan": "Mim mati bertemu huruf hamzah (إ), bunyi mim dibaca jelas."
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "aliimran200": {
       "topik": "Hukum Mad (QS. Ali Imran: 200)",
@@ -2086,7 +2107,8 @@
           ],
           "penjelasan": "Huruf mad bertemu huruf hidup yang disukunkan karena berhenti (waqaf) di akhir ayat."
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "albaqarah155": {
       "topik": "Hukum Mad (QS. Al-Baqarah: 155–156)",
@@ -2129,7 +2151,8 @@
           ],
           "penjelasan": "Mad thabi'i sebelum huruf nun yang dimatikan saat waqaf di akhir ayat; dibaca 2, 4, atau 6 harakat."
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "aliimran102": {
       "topik": "Hukum Ghunnah (QS. Ali Imran: 102)",
@@ -2172,7 +2195,8 @@
           ],
           "penjelasan": "Mim mati bertemu mim bertasydid (مّ) sehingga dileburkan dan didengungkan."
         }
-      ]
+      ],
+      "semester": "Genap"
     },
     "luqman33": {
       "topik": "Hukum Ghunnah (QS. Luqman: 33)",
@@ -2215,7 +2239,8 @@
           ],
           "penjelasan": "Terdapat nun bertasydid (نّ) sehingga harus ditahan dan didengungkan."
         }
-      ]
+      ],
+      "semester": "Genap"
     }
   }
 }

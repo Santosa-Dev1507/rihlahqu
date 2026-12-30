@@ -27,6 +27,7 @@ import { useWakeLock } from '../hooks/useWakeLock';
 
 interface SetorHafalanPageProps {
   verses: Record<string, VerseData>;
+  initialMode?: SetorMode;
 }
 
 type SetorMode = 'tirukan' | 'hafalan' | 'rekam';
@@ -43,9 +44,9 @@ const SENSITIVITY_OPTIONS = [
   { value: 0.9, label: 'Ketat' },
 ];
 
-export function SetorHafalanPage({ verses }: SetorHafalanPageProps) {
+export function SetorHafalanPage({ verses, initialMode = 'tirukan' }: SetorHafalanPageProps) {
   const firstVerse = Object.values(verses)[0];
-  const [mode, setMode] = useState<SetorMode>('tirukan');
+  const [mode, setMode] = useState<SetorMode>(initialMode);
   const [selectedKey, setSelectedKey] = useState(firstVerse?.id || '');
   const [qari, setQari] = useState<QariId>('Husary_Muallim_128kbps');
   const [maxRepeat, setMaxRepeat] = useState(3);
@@ -430,7 +431,7 @@ export function SetorHafalanPage({ verses }: SetorHafalanPageProps) {
             >
               {Object.values(verses).map((v) => (
                 <option key={v.id} value={v.id}>
-                  {v.nama}
+                  {v.nama} (Kls {v.kelas.join('/')} · {v.semester || 'Gasal'})
                 </option>
               ))}
             </select>

@@ -118,3 +118,58 @@ input:focus-visible {
 .tq-u { color: #7ee66e; }
 .tq-w { color: #a8e05f; }
 .tq-i { color: #62d4ff; }
+
+/* Warna Tajwid klasik kontras tinggi untuk kertas putih/krem Mushaf Per Lembar */
+.mushaf-paper .tq-h,
+.mushaf-paper .tq-s,
+.mushaf-paper .tq-l,
+.mushaf-paper .tq-d,
+.mushaf-paper .tq-b { color: #8c9691; }
+.mushaf-paper .tq-n { color: #3b66f5; }
+.mushaf-paper .tq-p { color: #3444e6; }
+.mushaf-paper .tq-o { color: #1b3cc4; }
+.mushaf-paper .tq-m { color: #000ebc; font-weight: 700; }
+.mushaf-paper .tq-q { color: #cc0008; }
+.mushaf-paper .tq-g { color: #d96200; }
+.mushaf-paper .tq-f { color: #8a00a0; }
+.mushaf-paper .tq-c { color: #c200a5; }
+.mushaf-paper .tq-a { color: #0c8767; }
+.mushaf-paper .tq-u { color: #158200; }
+.mushaf-paper .tq-w { color: #499c00; }
+.mushaf-paper .tq-i { color: #008cc4; }
+
+/* === RIHLAHQU V2 ARENA ATMOSPHERE (diambil langsung dari rihlahqu-v2) === */
+.rihlah-v2-bg {
+  background: url('/bg_game.jpg') center bottom / cover no-repeat #050d1a;
+}
+
+.rihlah-v2-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 10, 25, 0.35);
+}
+
+.rihlah-v2-card {
+  background: rgba(10, 15, 35, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.rihlah-v2-line-fill {
+  background: linear-gradient(90deg, #d4af37, #f5e6b4);
+  box-shadow: 0 0 8px #d4af37;
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.rihlah-v2-musafir {
+  animation: rihlahIdleBob 2s infinite ease-in-out;
+  transition: left 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes rihlahIdleBob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}

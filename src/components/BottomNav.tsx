@@ -1,27 +1,38 @@
-import { Home, BookOpenText, Gamepad2, Mic, BarChart3 } from 'lucide-react';
-import type { AppTab } from '../types/quran';
+import { Home, BookOpenText, Gamepad2, BarChart3 } from 'lucide-react';
+import type { AppTab, UserMode } from '../types/quran';
 
 interface BottomNavProps {
   activeTab: AppTab;
+  mode: UserMode;
   onSelectTab: (tab: AppTab) => void;
 }
 
-const NAV_ITEMS: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
+const SEKOLAH_NAV: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
   { id: 'home', label: 'Beranda', icon: Home },
   { id: 'mushaf', label: 'Mushaf', icon: BookOpenText },
   { id: 'rihlah', label: 'Arena', icon: Gamepad2 },
-  { id: 'setor', label: 'Setoran', icon: Mic },
   { id: 'laporan', label: 'Laporan', icon: BarChart3 },
 ];
 
-export function BottomNav({ activeTab, onSelectTab }: BottomNavProps) {
+const MANDIRI_NAV: Array<{ id: AppTab; label: string; icon: typeof Home }> = [
+  { id: 'mushaf', label: 'Mushaf', icon: BookOpenText },
+  { id: 'laporan', label: 'Laporan', icon: BarChart3 },
+];
+
+export function BottomNav({ activeTab, mode, onSelectTab }: BottomNavProps) {
+  const items = mode === 'mandiri' ? MANDIRI_NAV : SEKOLAH_NAV;
+
   return (
     <nav
       aria-label="Navigasi utama"
       className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#2A3550] bg-[#111E36]/95 backdrop-blur-md"
     >
-      <div className="mx-auto grid max-w-5xl grid-cols-5 px-2 pb-[env(safe-area-inset-bottom)]">
-        {NAV_ITEMS.map((item) => {
+      <div
+        className={`mx-auto grid max-w-5xl px-2 pb-[env(safe-area-inset-bottom)] ${
+          mode === 'mandiri' ? 'grid-cols-2' : 'grid-cols-4'
+        }`}
+      >
+        {items.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
           return (

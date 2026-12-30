@@ -1,4 +1,6 @@
-export type AppTab = 'home' | 'mushaf' | 'rihlah' | 'setor' | 'laporan';
+export type AppTab = 'home' | 'mushaf' | 'rihlah' | 'laporan';
+
+export type UserMode = 'mandiri' | 'sekolah';
 
 export type QariId =
   | 'Husary_Muallim_128kbps'
@@ -10,6 +12,10 @@ export type TilawaEvalStatus =
   | 'Sesuai'
   | 'Perlu diperiksa'
   | 'Perlu bimbingan guru';
+
+export interface BookmarkGroupItem {
+  id: string;
+}
 
 export type BookmarkGroup = 'hafalan' | 'murajaah' | 'terakhir';
 
@@ -25,6 +31,7 @@ export interface StudentProfile {
   name: string;
   classNum: string;
   points: number;
+  mode?: UserMode;
 }
 
 export interface MakroSegment {
@@ -39,6 +46,7 @@ export interface VerseData {
   id: string;
   nama: string;
   kelas: string[];
+  semester?: 'Gasal' | 'Genap';
   surah: number;
   ayah: number;
   kandungan?: string;
@@ -61,6 +69,7 @@ export interface TajwidQuestion {
 export interface TajwidData {
   topik: string;
   kelas: string;
+  semester?: 'Gasal' | 'Genap';
   deskripsi_singkat: string;
   soal: TajwidQuestion[];
 }

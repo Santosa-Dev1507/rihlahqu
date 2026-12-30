@@ -9,13 +9,18 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
+      },
       includeAssets: ['splash_compressed.jpg', 'bg_game.jpg'],
       manifest: {
         name: "RihlahQu — Platform Pembelajaran Al-Qur'an",
         short_name: "RihlahQu",
         description: "Platform pembelajaran Al-Qur'an PAI SMP: Membaca, Tajwid, Terjemahan, Susun Ayat, & Setor Hafalan.",
-        theme_color: '#0a1628',
-        background_color: '#0a1628',
+        theme_color: '#0B1528',
+        background_color: '#0B1528',
         display: 'standalone',
         icons: [
           {

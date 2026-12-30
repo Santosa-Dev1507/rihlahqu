@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Volume2, CheckCircle2, RotateCcw, ArrowRight, Sparkles } from 'lucide-react';
 import type { StudentProfile, VerseData } from '../types/quran';
 import { getEveryAyahUrl } from '../services/audio';
@@ -48,10 +48,12 @@ export function RihlahGamePage({
   profile,
   verses,
   initialVerseKey,
-  showLatin,
-  showArti,
+  showLatin: initialLatin,
+  showArti: initialArti,
   onAddPoints,
 }: RihlahGamePageProps) {
+  const [showLatin, setShowLatin] = useState(initialLatin);
+  const [showArti, setShowArti] = useState(initialArti);
   const [selectedKey, setSelectedKey] = useState<string>(
     initialVerseKey && verses[initialVerseKey] ? initialVerseKey : ''
   );
@@ -99,10 +101,49 @@ export function RihlahGamePage({
     onAddPoints(pts);
   };
 
-  const playAudio = (v: VerseData | null = verse) => {
+  const [activeReadWordIdx, setActiveReadWordIdx] = useState<number | null>(null);
+  const [isPlayingReadAudio, setIsPlayingReadAudio] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.ontimeupdate = null;
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+    }
+    setActiveReadWordIdx(null);
+    setIsPlayingReadAudio(false);
+  };
+
+  useEffect(() => {
+    return () => stopAudio();
+  }, []);
+
+  const playAudio = (v: VerseData | null = verse, withHighlight = false) => {
     if (!v) return;
+    if (isPlayingReadAudio) {
+      stopAudio();
+      return;
+    }
+    stopAudio();
+    const words = v.makro.map((m) => m.arab).join(' ').trim().split(/\s+/).filter(Boolean);
     const audio = new Audio(getEveryAyahUrl('Husary_Muallim_128kbps', v.surah, v.ayah));
-    audio.play().catch(() => {});
+    audioRef.current = audio;
+    setIsPlayingReadAudio(true);
+
+    if (withHighlight && words.length > 0) {
+      audio.ontimeupdate = () => {
+        if (!audio.duration) return;
+        const progress = audio.currentTime / audio.duration;
+        const idx = Math.min(words.length - 1, Math.floor(progress * words.length));
+        setActiveReadWordIdx(idx);
+      };
+    }
+
+    audio.onended = () => stopAudio();
+    audio.onerror = () => stopAudio();
+    audio.play().catch(() => stopAudio());
   };
 
   const startVerse = (key: string) => {
@@ -205,7 +246,6 @@ export function RihlahGamePage({
       const ok = next.every((val, pos) => val === pos);
       if (ok) {
         awardPoints(100);
-        playAudio(verse);
         setFeedback({ text: 'Alhamdulillah, urutan potongan tepat. Lanjut ke Level 2.', type: 'ok' });
         setTimeout(() => startLevel2(verse), 900);
       } else {
@@ -289,7 +329,6 @@ export function RihlahGamePage({
       const nextIdx = l5BlankIdx + 1;
       if (nextIdx >= verse.level3.kosongkan.length) {
         awardPoints(100);
-        playAudio(verse);
         const stars = wrongCount === 0 ? 3 : wrongCount <= 3 ? 2 : 1;
         saveStopStars(profile.name, 'rihlah', selectedKey, stars);
         setFeedback({ text: 'Alhamdulillah, semua bagian ayat sudah lengkap.', type: 'ok' });
@@ -368,7 +407,7 @@ export function RihlahGamePage({
               className="interactive-card flex flex-col items-start rounded-2xl border border-white/10 bg-[#101e36] p-5 text-left hover:border-amber-400/60"
             >
               <span className="rounded-full bg-amber-500/20 px-3 py-0.5 text-sm font-bold text-amber-300">
-                Kelas {v.kelas.join(', ')}
+                Kelas {v.kelas.join(', ')} · {v.semester || 'Gasal'}
               </span>
               <div className="mt-2.5 text-lg font-bold text-white">{v.nama}</div>
               <p className="mt-1 line-clamp-2 text-sm text-slate-300">{v.kandungan}</p>
@@ -387,18 +426,61 @@ export function RihlahGamePage({
             <span className="text-sm font-bold uppercase tracking-wider text-amber-300">
               Baca Utuh · {verse.nama}
             </span>
-            <button
-              type="button"
-              onClick={() => playAudio(verse)}
-              className="interactive-card flex min-h-[44px] items-center gap-2 rounded-xl bg-amber-500/20 px-4 py-2 text-sm font-bold text-amber-200 hover:bg-amber-500/30"
-            >
-              <Volume2 className="h-4 w-4" aria-hidden="true" />
-              <span>Putar Tilawah</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowLatin((v) => !v)}
+                aria-pressed={showLatin}
+                className={`min-h-[40px] rounded-xl border px-3 text-xs font-bold ${
+                  showLatin
+                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                    : 'border-white/15 bg-[#0a1628] text-slate-300'
+                }`}
+              >
+                Latin
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowArti((v) => !v)}
+                aria-pressed={showArti}
+                className={`min-h-[40px] rounded-xl border px-3 text-xs font-bold ${
+                  showArti
+                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                    : 'border-white/15 bg-[#0a1628] text-slate-300'
+                }`}
+              >
+                Arti
+              </button>
+              <button
+                type="button"
+                onClick={() => playAudio(verse, true)}
+                className="interactive-card flex min-h-[40px] items-center gap-2 rounded-xl bg-amber-500/20 px-4 py-2 text-sm font-bold text-amber-200 hover:bg-amber-500/30"
+              >
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                <span>{isPlayingReadAudio ? 'Hentikan' : 'Putar Tilawah'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="font-arabic mt-4 rounded-xl bg-[#0a1628] p-5 text-right text-2xl leading-[2.4] text-white sm:text-3xl">
-            {verse.makro.map((m) => m.arab).join(' ')}
+            {verse.makro
+              .map((m) => m.arab)
+              .join(' ')
+              .trim()
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((w, idx) => (
+                <span
+                  key={idx}
+                  className={`mx-1 inline-block rounded-lg px-1 transition-all duration-150 ${
+                    activeReadWordIdx === idx
+                      ? 'bg-gradient-to-t from-amber-500/35 to-amber-300/20 text-amber-200 ring-1 ring-amber-400/60'
+                      : ''
+                  }`}
+                >
+                  {w}
+                </span>
+              ))}
           </div>
 
           {showLatin && (

@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
 import curriculumRaw from './data/pai-curriculum.json';
-import type { AppTab, StudentProfile, TajwidData, VerseData } from './types/quran';
+import type { AppTab, StudentProfile, TajwidData, UserMode, VerseData } from './types/quran';
 import {
   getActiveProfile,
   getSavedProfiles,
+  hasSavedActiveProfile,
   saveActiveProfile,
 } from './services/storage';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { HomeHub } from './pages/HomeHub';
 import { MushafPage } from './pages/MushafPage';
 import { ArenaPage } from './pages/ArenaPage';
-import { SetorHafalanPage } from './pages/SetorHafalanPage';
 import { LaporanPage } from './pages/LaporanPage';
 
 const CURRICULUM = curriculumRaw as {
@@ -22,12 +23,16 @@ const VERSES = CURRICULUM.DATA_AYAT;
 const TAJWID = CURRICULUM.DATA_TAJWID;
 
 export function App() {
+  const [hasSetup, setHasSetup] = useState<boolean>(() => hasSavedActiveProfile());
   const [profile, setProfile] = useState<StudentProfile>(() => getActiveProfile());
-  const [activeTab, setActiveTab] = useState<AppTab>('home');
-  const [showLatin, setShowLatin] = useState(true);
-  const [showArti, setShowArti] = useState(true);
+  const [activeTab, setActiveTab] = useState<AppTab>(() => {
+    const initial = getActiveProfile();
+    return (initial.mode || 'sekolah') === 'mandiri' ? 'mushaf' : 'home';
+  });
+
   const [rihlahVerseKey, setRihlahVerseKey] = useState<string | null>(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [newMode, setNewMode] = useState<UserMode>(() => profile.mode || 'sekolah');
   const [newName, setNewName] = useState('');
   const [newClass, setNewClass] = useState('7A');
   const [nameError, setNameError] = useState('');
@@ -40,6 +45,21 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [profileModalOpen]);
+
+  const applyProfile = (next: StudentProfile) => {
+    const mode: UserMode = next.mode || 'sekolah';
+    const normalized: StudentProfile = { ...next, mode };
+    setProfile(normalized);
+    saveActiveProfile(normalized);
+    setHasSetup(true);
+    setActiveTab(mode === 'mandiri' ? 'mushaf' : 'home');
+  };
+
+  if (!hasSetup) {
+    return <OnboardingPage onComplete={applyProfile} />;
+  }
+
+  const currentMode: UserMode = profile.mode || 'sekolah';
 
   const handleAddPoints = (pts: number) => {
     const updated = { ...profile, points: profile.points + pts };
@@ -55,13 +75,17 @@ export function App() {
   const handleCreateProfile = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newName.trim();
-    if (!trimmed) {
+    if (newMode === 'sekolah' && !trimmed) {
       setNameError('Tulis nama siswa terlebih dahulu.');
       return;
     }
-    const next: StudentProfile = { name: trimmed, classNum: newClass, points: 0 };
-    setProfile(next);
-    saveActiveProfile(next);
+    const next: StudentProfile = {
+      name: trimmed || "Sahabat Qur'an",
+      classNum: newMode === 'sekolah' ? newClass : '-',
+      points: 0,
+      mode: newMode,
+    };
+    applyProfile(next);
     setNewName('');
     setNameError('');
     setProfileModalOpen(false);
@@ -73,18 +97,15 @@ export function App() {
     <div className="min-h-screen bg-[#0B1528] text-white">
       <TopBar
         profile={profile}
-        showLatin={showLatin}
-        showArti={showArti}
-        onToggleLatin={() => setShowLatin((v) => !v)}
-        onToggleArti={() => setShowArti((v) => !v)}
         onOpenProfileModal={() => {
           setNameError('');
+          setNewMode(currentMode);
           setProfileModalOpen(true);
         }}
       />
 
       <main className="mx-auto max-w-5xl px-4 pt-5">
-        {activeTab === 'home' && (
+        {currentMode === 'sekolah' && activeTab === 'home' && (
           <HomeHub
             profile={profile}
             verses={VERSES}
@@ -92,23 +113,22 @@ export function App() {
             onStartVerse={handleStartVerse}
           />
         )}
-        {activeTab === 'mushaf' && <MushafPage showArti={showArti} />}
-        {activeTab === 'rihlah' && (
+        {activeTab === 'mushaf' && <MushafPage profile={profile} verses={VERSES} />}
+        {currentMode === 'sekolah' && activeTab === 'rihlah' && (
           <ArenaPage
             profile={profile}
             verses={VERSES}
             tajwidMap={TAJWID}
             initialVerseKey={rihlahVerseKey}
-            showLatin={showLatin}
-            showArti={showArti}
+            showLatin={true}
+            showArti={true}
             onAddPoints={handleAddPoints}
           />
         )}
-        {activeTab === 'setor' && <SetorHafalanPage verses={VERSES} />}
         {activeTab === 'laporan' && <LaporanPage profile={profile} />}
       </main>
 
-      <BottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      <BottomNav activeTab={activeTab} mode={currentMode} onSelectTab={setActiveTab} />
 
       {profileModalOpen && (
         <div
@@ -119,101 +139,152 @@ export function App() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-modal-title"
-            className="w-full max-w-md rounded-2xl border border-amber-500/30 bg-[#101e36] p-6 shadow-2xl"
+            className="w-full max-w-md rounded-[20px] border border-[#2A3550] bg-[#111E36] p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="profile-modal-title" className="text-lg font-extrabold text-amber-200">
-              Profil Siswa
+            <h3 id="profile-modal-title" className="text-lg font-extrabold text-[#FFC928]">
+              Profil &amp; Jalur Belajar
             </h3>
-            <p className="mt-1 text-sm text-slate-300">
-              Pilih namamu atau buat profil baru agar poin dan riwayat belajarmu tidak tertukar.
+            <p className="mt-1 text-sm text-[#B8C2D6]">
+              Ganti jalur antara Belajar Mandiri dan Siswa PAI Sekolah atau pilih profil tersimpan.
             </p>
+
+            {/* Tombol Ganti Cepat Jalur Saat Ini */}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {(
+                [
+                  { id: 'mandiri', label: 'Belajar Mandiri' },
+                  { id: 'sekolah', label: 'Siswa PAI Sekolah' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    applyProfile({
+                      ...profile,
+                      mode: m.id,
+                      classNum: m.id === 'sekolah' && profile.classNum === '-' ? '7A' : profile.classNum,
+                    });
+                    setProfileModalOpen(false);
+                  }}
+                  className={`min-h-[44px] rounded-[12px] border px-3 text-xs font-bold transition ${
+                    currentMode === m.id
+                      ? 'border-[#FFC928] bg-[#FFC928]/15 text-[#FFC928]'
+                      : 'border-[#2A3550] bg-[#0B1528] text-[#B8C2D6] hover:text-white'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
 
             {savedProfiles.length > 0 && (
               <div className="mt-4">
-                <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-300">
+                <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#B8C2D6]">
                   Profil Tersimpan
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {savedProfiles.map((p) => (
                     <button
-                      key={p.name}
+                      key={`${p.name}-${p.mode || 'sekolah'}`}
                       type="button"
                       onClick={() => {
-                        setProfile(p);
-                        saveActiveProfile(p);
+                        applyProfile(p);
                         setProfileModalOpen(false);
                       }}
-                      className="interactive-card min-h-[44px] rounded-xl border border-amber-400/40 bg-amber-500/15 px-3.5 py-2 text-sm font-semibold text-amber-100 hover:bg-amber-500/25"
+                      className="interactive-card min-h-[40px] rounded-[12px] border border-[#FFC928]/35 bg-[#0B1528] px-3 py-1.5 text-xs font-semibold text-white hover:border-[#FFC928]"
                     >
-                      {p.name} ({p.classNum})
+                      {p.name} ({(p.mode || 'sekolah') === 'mandiri' ? 'Mandiri' : p.classNum})
                     </button>
                   ))}
                 </div>
               </div>
             )}
 
-            <form onSubmit={handleCreateProfile} className="mt-5 space-y-4">
+            <form onSubmit={handleCreateProfile} className="mt-5 space-y-3 border-t border-[#2A3550] pt-4">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#B8C2D6]">
+                Buat Profil Baru
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {(['mandiri', 'sekolah'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setNewMode(m)}
+                    className={`min-h-[40px] rounded-[12px] border text-xs font-bold ${
+                      newMode === m
+                        ? 'border-[#4EE6A8] bg-[#4EE6A8]/15 text-[#4EE6A8]'
+                        : 'border-[#2A3550] bg-[#0B1528] text-[#B8C2D6]'
+                    }`}
+                  >
+                    {m === 'mandiri' ? 'Mandiri' : 'Siswa PAI'}
+                  </button>
+                ))}
+              </div>
+
               <div>
                 <label
                   htmlFor="profile-name-input"
-                  className="mb-1.5 block text-sm font-semibold text-slate-200"
+                  className="mb-1 block text-xs font-semibold text-[#B8C2D6]"
                 >
-                  Nama Lengkap Siswa
+                  {newMode === 'sekolah' ? 'Nama Lengkap Siswa' : 'Nama Panggilan (opsional)'}
                 </label>
                 <input
                   id="profile-name-input"
                   type="text"
-                  placeholder="Contoh: Ahmad Fauzan"
+                  placeholder={newMode === 'sekolah' ? 'Contoh: Ahmad Fauzan' : "Sahabat Qur'an"}
                   value={newName}
                   onChange={(e) => {
                     setNewName(e.target.value);
                     if (nameError) setNameError('');
                   }}
-                  className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] px-3.5 py-2 text-sm text-white placeholder:text-slate-400"
+                  className="min-h-[44px] w-full rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-3.5 py-2 text-sm text-white placeholder:text-[#B8C2D6]/60"
                 />
                 {nameError && (
-                  <p role="alert" className="mt-1.5 text-sm font-medium text-rose-400">
+                  <p role="alert" className="mt-1.5 text-xs font-medium text-[#FF7A6B]">
                     {nameError}
                   </p>
                 )}
               </div>
 
-              <div>
-                <label
-                  htmlFor="profile-class-select"
-                  className="mb-1.5 block text-sm font-semibold text-slate-200"
-                >
-                  Kelas
-                </label>
-                <select
-                  id="profile-class-select"
-                  value={newClass}
-                  onChange={(e) => setNewClass(e.target.value)}
-                  className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#0a1628] px-3.5 py-2 text-sm text-white"
-                >
-                  <option value="7A">Kelas 7A</option>
-                  <option value="7B">Kelas 7B</option>
-                  <option value="8A">Kelas 8A</option>
-                  <option value="8B">Kelas 8B</option>
-                  <option value="9A">Kelas 9A</option>
-                  <option value="9B">Kelas 9B</option>
-                </select>
-              </div>
+              {newMode === 'sekolah' && (
+                <div>
+                  <label
+                    htmlFor="profile-class-select"
+                    className="mb-1 block text-xs font-semibold text-[#B8C2D6]"
+                  >
+                    Kelas
+                  </label>
+                  <select
+                    id="profile-class-select"
+                    value={newClass}
+                    onChange={(e) => setNewClass(e.target.value)}
+                    className="min-h-[44px] w-full rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-3.5 py-2 text-sm text-white"
+                  >
+                    {['7A', '7B', '7C', '8A', '8B', '8C', '9A', '9B', '9C'].map((c) => (
+                      <option key={c} value={c}>
+                        Kelas {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="flex gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => setProfileModalOpen(false)}
-                  className="interactive-card min-h-[44px] flex-1 rounded-xl border border-white/20 py-2.5 text-sm font-bold text-slate-200 hover:bg-white/10"
+                  className="interactive-card min-h-[44px] flex-1 rounded-[12px] border border-[#2A3550] py-2.5 text-sm font-bold text-[#B8C2D6] hover:text-white"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="interactive-card min-h-[44px] flex-1 rounded-xl bg-amber-400 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-amber-300"
+                  className="interactive-card min-h-[44px] flex-1 rounded-[12px] bg-[#FFC928] py-2.5 text-sm font-extrabold text-[#0B1528]"
                 >
-                  Simpan Profil
+                  Simpan
                 </button>
               </div>
             </form>
