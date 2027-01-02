@@ -735,7 +735,8 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   const startSpeechTracking = (
     endIdx = targetNormWords.length,
     onDone?: (finalPos: number, speechError?: string) => void,
-    continuousMode = true
+    continuousMode = true,
+    existingRunId?: number
   ) => {
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
@@ -746,7 +747,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
       return;
     }
 
-    const myRun = ++runIdRef.current;
+    const myRun = existingRunId ?? ++runIdRef.current;
     const basePos = posRef.current;
     let errorHandled = false;
     const r = new Ctor();
@@ -757,7 +758,9 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
     r.continuous = continuousMode ? !/Android/i.test(navigator.userAgent) : false;
 
     setListening(true);
-    setLiveMsg('Mikrofon aktif: silakan baca ayat dengan jelas...');
+    if (!existingRunId) {
+      setLiveMsg('Mikrofon aktif: silakan baca ayat dengan jelas...');
+    }
 
     r.onresult = (e) => {
       if (myRun !== runIdRef.current) return;
@@ -803,6 +806,16 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
 
     r.onend = () => {
       if (myRun !== runIdRef.current || errorHandled) return;
+      if (continuousMode && posRef.current < endIdx) {
+        // Di Chrome Android, SpeechRecognition otomatis berhenti tiap selesai 1 frasa;
+        // sambung lagi otomatis agar pembacaan ayat berjalan terus.
+        window.setTimeout(() => {
+          if (myRun === runIdRef.current && posRef.current < endIdx) {
+            startSpeechTracking(endIdx, onDone, true, myRun);
+          }
+        }, 200);
+        return;
+      }
       setListening(false);
       if (posRef.current >= targetNormWords.length) {
         setLiveMsg('Alhamdulillah, seluruh halaman sudah terbaca!');

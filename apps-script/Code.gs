@@ -14,6 +14,19 @@
 
 var PIN_GURU = 'guru2026';
 var APP_TOKEN = 'rihlahqu-smp-2026';
+var SPREADSHEET_ID = ''; // Opsional: isi ID spreadsheet jika Apps Script dibuat terpisah
+
+function getTargetSpreadsheet() {
+  var ss = SPREADSHEET_ID
+    ? SpreadsheetApp.openById(SPREADSHEET_ID)
+    : SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    throw new Error(
+      'Spreadsheet tidak ditemukan. Buka Apps Script dari Google Sheets (Extensions -> Apps Script) atau isi SPREADSHEET_ID.'
+    );
+  }
+  return ss;
+}
 
 function getOrCreateSheet(ss, name, headers) {
   var sheet = ss.getSheetByName(name);
@@ -34,7 +47,7 @@ function jsonResponse(obj) {
 function doGet(e) {
   var params = (e && e.parameter) || {};
   var action = params.action || '';
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getTargetSpreadsheet();
 
   if (action === 'restore') {
     var key = String(params.key || '').trim().toUpperCase();
@@ -228,7 +241,7 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: 'Token tidak valid' });
     }
 
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var ss = getTargetSpreadsheet();
     var ts = data.timestamp || new Date().toISOString();
     var key = String(data.key || data.kelas + '|' + data.noAbsen).trim().toUpperCase();
 
@@ -361,4 +374,61 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function setupSheets() {
+  var ss = getTargetSpreadsheet();
+  getOrCreateSheet(ss, 'Ringkasan Siswa', [
+    'Key',
+    'Nama',
+    'Kelas',
+    'NoAbsen',
+    'TotalPoin',
+    'StarsJSON',
+    'HariAktif',
+    'LastSync',
+  ]);
+  getOrCreateSheet(ss, 'Data Rihlah', [
+    'Timestamp',
+    'Key',
+    'Nama',
+    'Kelas',
+    'NoAbsen',
+    'Semester',
+    'Ayat',
+    'Skor',
+    'Bintang',
+    'Salah',
+    'JenisSesi',
+    'KodeSesi',
+  ]);
+  getOrCreateSheet(ss, 'Data Tajwid', [
+    'Timestamp',
+    'Key',
+    'Nama',
+    'Kelas',
+    'NoAbsen',
+    'Semester',
+    'Topik',
+    'Benar',
+    'TotalSoal',
+    'Skor',
+    'Bintang',
+    'JenisSesi',
+    'KodeSesi',
+  ]);
+  getOrCreateSheet(ss, 'Data Setoran', [
+    'Timestamp',
+    'Key',
+    'Nama',
+    'Kelas',
+    'NoAbsen',
+    'Halaman',
+    'Surah',
+    'Mode',
+    'KataTerbuka',
+    'TotalKata',
+    'Dibantu',
+    'Status',
+  ]);
 }
