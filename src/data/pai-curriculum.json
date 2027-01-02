@@ -811,7 +811,7 @@
       "makro": [
         {
           "arab": "إِنَّ ٱلَّذِى فَرَضَ عَلَيْكَ ٱلْقُرْءَانَ",
-          "terjemahan": "Sesungguhnya yang mewajibkan atasmu (melaksanakan hukum-hukum) Al-Qur'an",
+          "terjemahan": "Sesungguhnya yang mewajibkan Al-Qur'an atasmu",
           "transliterasi": "Innalladzii faradha alaikal qur'aana",
           "mikro": [
             "إِنَّ",
@@ -830,7 +830,7 @@
         },
         {
           "arab": "لَرَآدُّكَ إِلَىٰ مَعَادٍۢ",
-          "terjemahan": "benar-benar akan mengembalikan kamu ke tempat kembali (Makkah)",
+          "terjemahan": "benar-benar akan mengembalikanmu ke tempat kembali",
           "transliterasi": "laraadduka ilaa ma'aad",
           "mikro": [
             "لَرَآدُّكَ",
@@ -844,16 +844,40 @@
           ]
         },
         {
-          "arab": "قُل رَّبِّىٓ أَعْلَمُ مَن جَآءَ بِٱلْهُدَىٰ وَمَنْ هُوَ فِى ضَلَٰلٍۢ مُّبِينٍۢ",
-          "terjemahan": "Katakanlah: Tuhanku mengetahui orang yang membawa petunjuk dan yang dalam kesesatan nyata",
-          "transliterasi": "Qur rabbii a'lamu man jaa'a bil hudaa wa man huwa fii dhalaalim mubiin",
+          "arab": "قُل رَّبِّىٓ أَعْلَمُ",
+          "terjemahan": "Katakanlah: Tuhanku lebih mengetahui",
+          "transliterasi": "Qur rabbii a'lamu",
           "mikro": [
             "قُل",
             "رَّبِّىٓ",
-            "أَعْلَمُ",
+            "أَعْلَمُ"
+          ],
+          "mikro_translit": [
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "مَن جَآءَ بِٱلْهُدَىٰ",
+          "terjemahan": "siapa yang membawa petunjuk",
+          "transliterasi": "man jaa'a bil hudaa",
+          "mikro": [
             "مَن",
             "جَآءَ",
-            "بِٱلْهُدَىٰ",
+            "بِٱلْهُدَىٰ"
+          ],
+          "mikro_translit": [
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "وَمَنْ هُوَ فِى ضَلَٰلٍۢ مُّبِينٍۢ",
+          "terjemahan": "dan siapa yang dalam kesesatan nyata",
+          "transliterasi": "wa man huwa fii dhalaalim mubiin",
+          "mikro": [
             "وَمَنْ",
             "هُوَ",
             "فِى",
@@ -861,12 +885,6 @@
             "مُّبِينٍۢ"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
             "",
             "",
             "",
@@ -899,11 +917,15 @@
           "terjemahan": "Mewajibkan"
         },
         {
-          "arab": "لَرَآدُّكَ",
+          "arab": "ٱلْقُرْءَانَ",
+          "terjemahan": "Al-Qur'an"
+        },
+        {
+          "arab": "لَرَآدُّكَ",
           "terjemahan": "Akan mengembalikanmu"
         },
         {
-          "arab": "مَعَادٍ",
+          "arab": "مَعَادٍۢ",
           "terjemahan": "Tempat kembali (Makkah)"
         },
         {
@@ -911,7 +933,7 @@
           "terjemahan": "Dengan petunjuk"
         },
         {
-          "arab": "مُبِينٍ",
+          "arab": "مُّبِينٍۢ",
           "terjemahan": "Yang nyata"
         }
       ],
@@ -928,25 +950,36 @@
       "kandungan": "Meninggalkan kampung halaman (tanah air) adalah ujian berat bagi manusia. Ketaatan pada perintah Allah dan menjaga tanah air menguatkan keimanan dan kebaikan bersama.",
       "makro": [
         {
-          "arab": "وَلَوْ أَنَّا كَتَبْنَا عَلَيْهِمْ أَنِ ٱقْتُلُوٓا۟ أَنفُسَكُمْ أَوِ ٱخْرُجُوا۟ مِن",
-          "terjemahan": "Dan sekiranya Kami perintahkan kepada mereka: keluarlah kamu dari kampung halamanmu",
-          "transliterasi": "Walau annaa katabnaa alaihim aniq-tuluu anfusakum awikh-rujuu min diyaarikum",
+          "arab": "وَلَوْ أَنَّا كَتَبْنَا عَلَيْهِمْ",
+          "terjemahan": "Dan sekiranya Kami perintahkan kepada mereka",
+          "transliterasi": "Walau annaa katabnaa alaihim",
           "mikro": [
             "وَلَوْ",
             "أَنَّا",
             "كَتَبْنَا",
-            "عَلَيْهِمْ",
+            "عَلَيْهِمْ"
+          ],
+          "mikro_translit": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "أَنِ ٱقْتُلُوٓا۟ أَنفُسَكُمْ أَوِ ٱخْرُجُوا۟ مِن دِيَٰرِكُم",
+          "terjemahan": "bunuhlah dirimu atau keluarlah dari kampungmu",
+          "transliterasi": "aniqtuluu anfusakum awikhrujuu min diyaarikum",
+          "mikro": [
             "أَنِ",
             "ٱقْتُلُوٓا۟",
             "أَنفُسَكُمْ",
             "أَوِ",
             "ٱخْرُجُوا۟",
-            "مِن"
+            "مِن",
+            "دِيَٰرِكُم"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
             "",
             "",
             "",
@@ -957,15 +990,15 @@
           ]
         },
         {
-          "arab": "دِيَٰرِكُم مَّا فَعَلُوهُ إِلَّا قَلِيلٌۭ",
-          "terjemahan": "niscaya mereka tidak akan melakukannya kecuali sebagian kecil dari mereka",
+          "arab": "مَّا فَعَلُوهُ إِلَّا قَلِيلٌۭ مِّنْهُمْ",
+          "terjemahan": "niscaya tidak mereka lakukan kecuali sebagian kecil",
           "transliterasi": "maa fa'aluuhu illaa qaliilum minhum",
           "mikro": [
-            "دِيَٰرِكُم",
             "مَّا",
             "فَعَلُوهُ",
             "إِلَّا",
-            "قَلِيلٌۭ"
+            "قَلِيلٌۭ",
+            "مِّنْهُمْ"
           ],
           "mikro_translit": [
             "",
@@ -976,17 +1009,31 @@
           ]
         },
         {
-          "arab": "مِّنْهُمْ وَلَوْ أَنَّهُمْ فَعَلُوا۟ مَا يُوعَظُونَ بِهِۦ لَكَانَ خَيْرًۭا لَّهُمْ وَأَشَدَّ تَثْبِيتًۭا",
-          "terjemahan": "Dan sekiranya mereka melaksanakan pelajaran yang diberikan, tentulah lebih baik dan lebih menguatkan",
-          "transliterasi": "walau annahum fa'aluu maa yuu'azhuuna bihii lakaana khairal lahum wa asyadda tatsbiitaa",
+          "arab": "وَلَوْ أَنَّهُمْ فَعَلُوا۟ مَا يُوعَظُونَ بِهِۦ",
+          "terjemahan": "dan sekiranya mereka melaksanakan pelajaran yang diberikan",
+          "transliterasi": "walau annahum fa'aluu maa yuu'azhuuna bih",
           "mikro": [
-            "مِّنْهُمْ",
             "وَلَوْ",
             "أَنَّهُمْ",
             "فَعَلُوا۟",
             "مَا",
             "يُوعَظُونَ",
-            "بِهِۦ",
+            "بِهِۦ"
+          ],
+          "mikro_translit": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "لَكَانَ خَيْرًۭا لَّهُمْ وَأَشَدَّ تَثْبِيتًۭا",
+          "terjemahan": "tentulah lebih baik dan lebih menguatkan iman",
+          "transliterasi": "lakaana khairal lahum wa asyadda tatsbiitaa",
+          "mikro": [
             "لَكَانَ",
             "خَيْرًۭا",
             "لَّهُمْ",
@@ -994,13 +1041,6 @@
             "تَثْبِيتًۭا"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
             "",
             "",
             "",
@@ -1029,6 +1069,10 @@
       },
       "mufrodat": [
         {
+          "arab": "كَتَبْنَا",
+          "terjemahan": "Kami perintahkan / wajibkan"
+        },
+        {
           "arab": "أَنفُسَكُمْ",
           "terjemahan": "Dirimu"
         },
@@ -1037,7 +1081,7 @@
           "terjemahan": "Kampung halamanmu"
         },
         {
-          "arab": "قَلِيلٌ",
+          "arab": "قَلِيلٌۭ",
           "terjemahan": "Sebagian kecil"
         },
         {
@@ -1045,7 +1089,7 @@
           "terjemahan": "Diberi pelajaran"
         },
         {
-          "arab": "تَثْبِيتًا",
+          "arab": "تَثْبِيتًۭا",
           "terjemahan": "Lebih menguatkan"
         }
       ],
@@ -1063,7 +1107,7 @@
       "makro": [
         {
           "arab": "وَمَا كَانَ ٱلْمُؤْمِنُونَ لِيَنفِرُوا۟ كَآفَّةًۭ",
-          "terjemahan": "Tidak sepatutnya bagi orang-orang mukmin pergi semuanya (ke medan perang)",
+          "terjemahan": "Tidak sepatutnya orang mukmin pergi semuanya",
           "transliterasi": "Wa maa kaanal mu'minuuna liyanfiruu kaaffah",
           "mikro": [
             "وَمَا",
@@ -1081,24 +1125,18 @@
           ]
         },
         {
-          "arab": "فَلَوْلَا نَفَرَ مِن كُلِّ فِرْقَةٍۢ مِّنْهُمْ طَآئِفَةٌۭ لِّيَتَفَقَّهُوا۟ فِى",
-          "terjemahan": "Hendaklah ada sebagian dari tiap golongan untuk memperdalam ilmu agama",
-          "transliterasi": "falau laa nafara min kulli firqatim minhum thaa'ifatul liyatafaqqahuu fid-diin",
+          "arab": "فَلَوْلَا نَفَرَ مِن كُلِّ فِرْقَةٍۢ مِّنْهُمْ",
+          "terjemahan": "mengapa tidak pergi dari tiap-tiap golongan",
+          "transliterasi": "falau laa nafara min kulli firqatim minhum",
           "mikro": [
             "فَلَوْلَا",
             "نَفَرَ",
             "مِن",
             "كُلِّ",
             "فِرْقَةٍۢ",
-            "مِّنْهُمْ",
-            "طَآئِفَةٌۭ",
-            "لِّيَتَفَقَّهُوا۟",
-            "فِى"
+            "مِّنْهُمْ"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
             "",
             "",
             "",
@@ -1108,26 +1146,50 @@
           ]
         },
         {
-          "arab": "ٱلدِّينِ وَلِيُنذِرُوا۟ قَوْمَهُمْ إِذَا رَجَعُوٓا۟ إِلَيْهِمْ لَعَلَّهُمْ يَحْذَرُونَ",
-          "terjemahan": "dan memberi peringatan kepada kaumnya apabila kembali, agar dapat menjaga diri",
-          "transliterasi": "wa liyundziruu qaumahum idzaa raja'uu ilaihim la'allahum yahdzaruun",
+          "arab": "طَآئِفَةٌۭ لِّيَتَفَقَّهُوا۟ فِى ٱلدِّينِ",
+          "terjemahan": "sebagian untuk memperdalam ilmu agama",
+          "transliterasi": "thaa'ifatul liyatafaqqahuu fid-diin",
           "mikro": [
-            "ٱلدِّينِ",
+            "طَآئِفَةٌۭ",
+            "لِّيَتَفَقَّهُوا۟",
+            "فِى",
+            "ٱلدِّينِ"
+          ],
+          "mikro_translit": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "وَلِيُنذِرُوا۟ قَوْمَهُمْ إِذَا رَجَعُوٓا۟ إِلَيْهِمْ",
+          "terjemahan": "dan memberi peringatan kaumnya apabila kembali",
+          "transliterasi": "wa liyundziruu qaumahum idzaa raja'uu ilaihim",
+          "mikro": [
             "وَلِيُنذِرُوا۟",
             "قَوْمَهُمْ",
             "إِذَا",
             "رَجَعُوٓا۟",
-            "إِلَيْهِمْ",
-            "لَعَلَّهُمْ",
-            "يَحْذَرُونَ"
+            "إِلَيْهِمْ"
           ],
           "mikro_translit": [
             "",
             "",
             "",
             "",
-            "",
-            "",
+            ""
+          ]
+        },
+        {
+          "arab": "لَعَلَّهُمْ يَحْذَرُونَ",
+          "terjemahan": "agar mereka dapat menjaga dirinya",
+          "transliterasi": "la'allahum yahdzaruun",
+          "mikro": [
+            "لَعَلَّهُمْ",
+            "يَحْذَرُونَ"
+          ],
+          "mikro_translit": [
             "",
             ""
           ]
@@ -1157,16 +1219,20 @@
           "terjemahan": "Untuk pergi (berjuang)"
         },
         {
-          "arab": "كَآفَّةً",
+          "arab": "كَآفَّةًۭ",
           "terjemahan": "Semuanya"
         },
         {
-          "arab": "فِرْقَةٍ",
+          "arab": "فِرْقَةٍۢ",
           "terjemahan": "Golongan"
         },
         {
-          "arab": "لِّيَتَفَقَّهُوا۟",
+          "arab": "لِّيَتَفَقَّهُوا۟",
           "terjemahan": "Untuk memperdalam ilmu"
+        },
+        {
+          "arab": "وَلِيُنذِرُوا۟",
+          "terjemahan": "Dan memberi peringatan"
         },
         {
           "arab": "يَحْذَرُونَ",
@@ -1186,39 +1252,57 @@
       "kandungan": "Kunci keberuntungan orang beriman adalah sabar, menguatkan kesabaran, tetap bersiap siaga (konsisten berbuat baik), dan bertakwa kepada Allah Swt.",
       "makro": [
         {
-          "arab": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱصْبِرُوا۟ وَصَابِرُوا۟",
-          "terjemahan": "Wahai orang-orang yang beriman, bersabarlah kamu dan kuatkanlah kesabaranmu",
-          "transliterasi": "Yaa ayyuhalladziina aamanush-biruu wa shaabiruu",
+          "arab": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟",
+          "terjemahan": "Wahai orang-orang yang beriman",
+          "transliterasi": "Yaa ayyuhalladziina aamanuu",
           "mikro": [
             "يَٰٓأَيُّهَا",
             "ٱلَّذِينَ",
-            "ءَامَنُوا۟",
-            "ٱصْبِرُوا۟",
-            "وَصَابِرُوا۟"
+            "ءَامَنُوا۟"
           ],
           "mikro_translit": [
-            "",
-            "",
             "",
             "",
             ""
           ]
         },
         {
-          "arab": "وَرَابِطُوا۟ وَٱتَّقُوا۟ ٱللَّهَ لَعَلَّكُمْ تُفْلِحُونَ",
-          "terjemahan": "dan tetaplah bersiap siaga serta bertakwalah kepada Allah agar kamu beruntung",
-          "transliterasi": "wa raabithuu wattaqullaaha la'allakum tuflihuun",
+          "arab": "ٱصْبِرُوا۟ وَصَابِرُوا۟",
+          "terjemahan": "bersabarlah dan kuatkanlah kesabaranmu",
+          "transliterasi": "ishbiruu wa shaabiruu",
+          "mikro": [
+            "ٱصْبِرُوا۟",
+            "وَصَابِرُوا۟"
+          ],
+          "mikro_translit": [
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "وَرَابِطُوا۟ وَٱتَّقُوا۟ ٱللَّهَ",
+          "terjemahan": "tetaplah bersiap siaga dan bertakwalah kepada Allah",
+          "transliterasi": "wa raabithuu wattaqullaah",
           "mikro": [
             "وَرَابِطُوا۟",
             "وَٱتَّقُوا۟",
-            "ٱللَّهَ",
-            "لَعَلَّكُمْ",
-            "تُفْلِحُونَ"
+            "ٱللَّهَ"
           ],
           "mikro_translit": [
             "",
             "",
-            "",
+            ""
+          ]
+        },
+        {
+          "arab": "لَعَلَّكُمْ تُفْلِحُونَ",
+          "terjemahan": "supaya kamu beruntung",
+          "transliterasi": "la'allakum tuflihuun",
+          "mikro": [
+            "لَعَلَّكُمْ",
+            "تُفْلِحُونَ"
+          ],
+          "mikro_translit": [
             "",
             ""
           ]
@@ -1244,6 +1328,10 @@
       },
       "mufrodat": [
         {
+          "arab": "ءَامَنُوا۟",
+          "terjemahan": "Orang-orang beriman"
+        },
+        {
           "arab": "ٱصْبِرُوا۟",
           "terjemahan": "Bersabarlah kamu"
         },
@@ -1256,7 +1344,7 @@
           "terjemahan": "Dan tetaplah bersiap siaga"
         },
         {
-          "arab": "وَٱتَّقُوا۟",
+          "arab": "وَٱتَّقُوا۟",
           "terjemahan": "Dan bertakwalah"
         },
         {
@@ -1277,20 +1365,29 @@
       "kandungan": "Setiap manusia pasti diuji dengan ketakutan, kelaparan, kekurangan harta, jiwa, dan buah-buahan. Allah memberi kabar gembira bagi orang-orang yang tetap sabar.",
       "makro": [
         {
-          "arab": "وَلَنَبْلُوَنَّكُم بِشَىْءٍۢ مِّنَ ٱلْخَوْفِ وَٱلْجُوعِ",
-          "terjemahan": "Dan sungguh Kami akan mengujimu dengan sedikit ketakutan dan kelaparan",
-          "transliterasi": "Wa lanabluwannakum bisyai'im minal khaufi wal juu'",
+          "arab": "وَلَنَبْلُوَنَّكُم بِشَىْءٍۢ مِّنَ",
+          "terjemahan": "Dan sungguh Kami akan mengujimu dengan sedikit",
+          "transliterasi": "Wa lanabluwannakum bisyai'im minal",
           "mikro": [
             "وَلَنَبْلُوَنَّكُم",
             "بِشَىْءٍۢ",
-            "مِّنَ",
-            "ٱلْخَوْفِ",
-            "وَٱلْجُوعِ"
+            "مِّنَ"
           ],
           "mikro_translit": [
             "",
             "",
-            "",
+            ""
+          ]
+        },
+        {
+          "arab": "ٱلْخَوْفِ وَٱلْجُوعِ",
+          "terjemahan": "ketakutan dan kelaparan",
+          "transliterasi": "khaufi wal juu'",
+          "mikro": [
+            "ٱلْخَوْفِ",
+            "وَٱلْجُوعِ"
+          ],
+          "mikro_translit": [
             "",
             ""
           ]
@@ -1316,7 +1413,7 @@
         },
         {
           "arab": "وَبَشِّرِ ٱلصَّٰبِرِينَ",
-          "terjemahan": "Dan sampaikanlah kabar gembira kepada orang-orang yang sabar",
+          "terjemahan": "dan sampaikan kabar gembira kepada orang sabar",
           "transliterasi": "wa basy-syirish-shaabiriin",
           "mikro": [
             "وَبَشِّرِ",
@@ -1348,7 +1445,7 @@
       },
       "mufrodat": [
         {
-          "arab": "وَلَنَبْلُوَنَّكُم",
+          "arab": "وَلَنَبْلُوَنَّكُم",
           "terjemahan": "Dan sungguh Kami akan mengujimu"
         },
         {
@@ -1360,11 +1457,15 @@
           "terjemahan": "Dan kelaparan"
         },
         {
-          "arab": "وَنَقْصٍ",
+          "arab": "وَنَقْصٍۢ",
           "terjemahan": "Dan kekurangan"
         },
         {
-          "arab": "ٱلصَّٰبِرِينَ",
+          "arab": "ٱلْأَمْوَٰلِ",
+          "terjemahan": "Harta benda"
+        },
+        {
+          "arab": "ٱلصَّٰبِرِينَ",
           "terjemahan": "Orang-orang yang sabar"
         }
       ],
@@ -1381,38 +1482,56 @@
       "kandungan": "Ciri orang sabar ketika ditimpa musibah adalah mengucapkan kalimat istirja (innaa lillaahi wa innaa ilaihi raaji'uun) sebagai bukti keikhlasan dan tawakal kepada Allah.",
       "makro": [
         {
-          "arab": "ٱلَّذِينَ إِذَآ أَصَٰبَتْهُم مُّصِيبَةٌۭ",
-          "terjemahan": "(yaitu) orang-orang yang apabila ditimpa musibah",
-          "transliterasi": "Alladziina idzaa ashaabat-hum mushiibah",
+          "arab": "ٱلَّذِينَ إِذَآ",
+          "terjemahan": "(Yaitu) orang-orang yang apabila",
+          "transliterasi": "Alladziina idzaa",
           "mikro": [
             "ٱلَّذِينَ",
-            "إِذَآ",
+            "إِذَآ"
+          ],
+          "mikro_translit": [
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "أَصَٰبَتْهُم مُّصِيبَةٌۭ",
+          "terjemahan": "ditimpa musibah kepada mereka",
+          "transliterasi": "ashaabat-hum mushiibah",
+          "mikro": [
             "أَصَٰبَتْهُم",
             "مُّصِيبَةٌۭ"
           ],
           "mikro_translit": [
             "",
+            ""
+          ]
+        },
+        {
+          "arab": "قَالُوٓا۟ إِنَّا لِلَّهِ",
+          "terjemahan": "mereka mengucapkan: Innaa lillaahi",
+          "transliterasi": "qaaluu innaa lillaah",
+          "mikro": [
+            "قَالُوٓا۟",
+            "إِنَّا",
+            "لِلَّهِ"
+          ],
+          "mikro_translit": [
             "",
             "",
             ""
           ]
         },
         {
-          "arab": "قَالُوٓا۟ إِنَّا لِلَّهِ وَإِنَّآ إِلَيْهِ رَٰجِعُونَ",
-          "terjemahan": "mereka mengucapkan: Innaa lillaahi wa innaa ilaihi raaji'uun",
-          "transliterasi": "qaaluu innaa lillaahi wa innaa ilaihi raaji'uun",
+          "arab": "وَإِنَّآ إِلَيْهِ رَٰجِعُونَ",
+          "terjemahan": "dan sesungguhnya kepada-Nya kami kembali",
+          "transliterasi": "wa innaa ilaihi raaji'uun",
           "mikro": [
-            "قَالُوٓا۟",
-            "إِنَّا",
-            "لِلَّهِ",
             "وَإِنَّآ",
             "إِلَيْهِ",
             "رَٰجِعُونَ"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
             "",
             "",
             ""
@@ -1439,16 +1558,20 @@
       },
       "mufrodat": [
         {
+          "arab": "ٱلَّذِينَ",
+          "terjemahan": "Orang-orang yang"
+        },
+        {
           "arab": "أَصَٰبَتْهُم",
           "terjemahan": "Menimpa mereka"
         },
         {
-          "arab": "مُّصِيبَةٌ",
+          "arab": "مُّصِيبَةٌۭ",
           "terjemahan": "Musibah"
         },
         {
-          "arab": "إِنَّا لِلَّهِ",
-          "terjemahan": "Sesungguhnya kami milik Allah"
+          "arab": "قَالُوٓا۟",
+          "terjemahan": "Mereka berkata"
         },
         {
           "arab": "إِلَيْهِ",
@@ -1472,32 +1595,51 @@
       "kandungan": "Allah memerintahkan orang-orang beriman agar bertakwa dengan sebenar-benarnya takwa dan menjaga keislaman hingga akhir hayat.",
       "makro": [
         {
-          "arab": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ ٱللَّهَ حَقَّ",
-          "terjemahan": "Wahai orang-orang yang beriman, bertakwalah kepada Allah dengan sebenar-benarnya takwa kepada-Nya",
-          "transliterasi": "Yaa ayyuhalladziina aamanuttaqullaaha haqqa tuqaatih",
+          "arab": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟",
+          "terjemahan": "Wahai orang-orang yang beriman",
+          "transliterasi": "Yaa ayyuhalladziina aamanuu",
           "mikro": [
             "يَٰٓأَيُّهَا",
             "ٱلَّذِينَ",
-            "ءَامَنُوا۟",
-            "ٱتَّقُوا۟",
-            "ٱللَّهَ",
-            "حَقَّ"
+            "ءَامَنُوا۟"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
             "",
             "",
             ""
           ]
         },
         {
-          "arab": "تُقَاتِهِۦ وَلَا تَمُوتُنَّ إِلَّا وَأَنتُم مُّسْلِمُونَ",
-          "terjemahan": "dan janganlah kamu mati kecuali dalam keadaan muslim",
+          "arab": "ٱتَّقُوا۟ ٱللَّهَ",
+          "terjemahan": "bertakwalah kepada Allah",
+          "transliterasi": "ittaqullaaha",
+          "mikro": [
+            "ٱتَّقُوا۟",
+            "ٱللَّهَ"
+          ],
+          "mikro_translit": [
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "حَقَّ تُقَاتِهِۦ",
+          "terjemahan": "dengan sebenar-benarnya takwa kepada-Nya",
+          "transliterasi": "haqqa tuqaatih",
+          "mikro": [
+            "حَقَّ",
+            "تُقَاتِهِۦ"
+          ],
+          "mikro_translit": [
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "وَلَا تَمُوتُنَّ إِلَّا وَأَنتُم مُّسْلِمُونَ",
+          "terjemahan": "dan janganlah mati kecuali dalam keadaan muslim",
           "transliterasi": "wa laa tamuutunna illaa wa antum muslimuun",
           "mikro": [
-            "تُقَاتِهِۦ",
             "وَلَا",
             "تَمُوتُنَّ",
             "إِلَّا",
@@ -1505,7 +1647,6 @@
             "مُّسْلِمُونَ"
           ],
           "mikro_translit": [
-            "",
             "",
             "",
             "",
@@ -1534,19 +1675,27 @@
       },
       "mufrodat": [
         {
-          "arab": "ٱتَّقُوا۟",
+          "arab": "ءَامَنُوا۟",
+          "terjemahan": "Beriman"
+        },
+        {
+          "arab": "ٱتَّقُوا۟",
           "terjemahan": "Bertakwalah"
         },
         {
-          "arab": "حَقَّ تُقَاتِهِۦ",
-          "terjemahan": "Sebenar-benarnya takwa kepada-Nya"
+          "arab": "حَقَّ",
+          "terjemahan": "Sebenar-benarnya"
         },
         {
-          "arab": "وَلَا تَمُوتُنَّ",
-          "terjemahan": "Dan janganlah kamu mati"
+          "arab": "تُقَاتِهِۦ",
+          "terjemahan": "Takwa kepada-Nya"
         },
         {
-          "arab": "مُسْلِمُونَ",
+          "arab": "تَمُوتُنَّ",
+          "terjemahan": "Kamu mati"
+        },
+        {
+          "arab": "مُّسْلِمُونَ",
           "terjemahan": "Orang-orang muslim"
         }
       ],
@@ -1563,25 +1712,36 @@
       "kandungan": "Pesan agar manusia bertakwa kepada Tuhan, takut akan hari pembalasan, dan tidak tertipu oleh gemerlap kehidupan dunia serta tipu daya setan.",
       "makro": [
         {
-          "arab": "يَٰٓأَيُّهَا ٱلنَّاسُ ٱتَّقُوا۟ رَبَّكُمْ وَٱخْشَوْا۟ يَوْمًۭا لَّا يَجْزِى وَالِدٌ عَن",
-          "terjemahan": "Wahai manusia, bertakwalah kepada Tuhanmu dan takutlah pada hari ketika orang tua tidak dapat menolong anaknya",
-          "transliterasi": "Yaa ayyuhan-naasuttaquu rabbakum wakhsyau yaumal laa yajzii waalidun an waladih",
+          "arab": "يَٰٓأَيُّهَا ٱلنَّاسُ ٱتَّقُوا۟ رَبَّكُمْ",
+          "terjemahan": "Wahai manusia, bertakwalah kepada Tuhanmu",
+          "transliterasi": "Yaa ayyuhan-naasuttaquu rabbakum",
           "mikro": [
             "يَٰٓأَيُّهَا",
             "ٱلنَّاسُ",
             "ٱتَّقُوا۟",
-            "رَبَّكُمْ",
+            "رَبَّكُمْ"
+          ],
+          "mikro_translit": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "وَٱخْشَوْا۟ يَوْمًۭا لَّا يَجْزِى وَالِدٌ عَن وَلَدِهِۦ",
+          "terjemahan": "dan takutlah hari saat orang tua tak menolong anaknya",
+          "transliterasi": "wakhsyau yaumal laa yajzii waalidun an waladih",
+          "mikro": [
             "وَٱخْشَوْا۟",
             "يَوْمًۭا",
             "لَّا",
             "يَجْزِى",
             "وَالِدٌ",
-            "عَن"
+            "عَن",
+            "وَلَدِهِۦ"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
             "",
             "",
             "",
@@ -1592,17 +1752,17 @@
           ]
         },
         {
-          "arab": "وَلَدِهِۦ وَلَا مَوْلُودٌ هُوَ جَازٍ عَن وَالِدِهِۦ",
-          "terjemahan": "dan anak pun tidak dapat menolong orang tuanya sedikit pun",
+          "arab": "وَلَا مَوْلُودٌ هُوَ جَازٍ عَن وَالِدِهِۦ شَيْـًٔا",
+          "terjemahan": "dan anak pun tak menolong orang tuanya sedikit pun",
           "transliterasi": "wa laa mauluudun huwa jaazin an waalidihii syai'aa",
           "mikro": [
-            "وَلَدِهِۦ",
             "وَلَا",
             "مَوْلُودٌ",
             "هُوَ",
             "جَازٍ",
             "عَن",
-            "وَالِدِهِۦ"
+            "وَالِدِهِۦ",
+            "شَيْـًٔا"
           ],
           "mikro_translit": [
             "",
@@ -1615,15 +1775,27 @@
           ]
         },
         {
-          "arab": "شَيْـًٔا إِنَّ وَعْدَ ٱللَّهِ حَقٌّۭ فَلَا تَغُرَّنَّكُمُ ٱلْحَيَوٰةُ ٱلدُّنْيَا وَلَا يَغُرَّنَّكُم بِٱللَّهِ ٱلْغَرُورُ",
-          "terjemahan": "Sungguh janji Allah benar, maka janganlah kehidupan dunia dan penipu memperdayakan kamu",
-          "transliterasi": "inna wa'dallaahi haqqun falaa taghurrannakumul hayaatud-dunyaa wa laa yaghurrannakum billaahil gharuur",
+          "arab": "إِنَّ وَعْدَ ٱللَّهِ حَقٌّۭ",
+          "terjemahan": "sesungguhnya janji Allah itu benar",
+          "transliterasi": "inna wa'dallaahi haqq",
           "mikro": [
-            "شَيْـًٔا",
             "إِنَّ",
             "وَعْدَ",
             "ٱللَّهِ",
-            "حَقٌّۭ",
+            "حَقٌّۭ"
+          ],
+          "mikro_translit": [
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "arab": "فَلَا تَغُرَّنَّكُمُ ٱلْحَيَوٰةُ ٱلدُّنْيَا وَلَا يَغُرَّنَّكُم بِٱللَّهِ ٱلْغَرُورُ",
+          "terjemahan": "janganlah dunia dan penipu memperdayakan kamu",
+          "transliterasi": "falaa taghurrannakumul hayaatud-dunyaa wa laa yaghurrannakum billaahil gharuur",
+          "mikro": [
             "فَلَا",
             "تَغُرَّنَّكُمُ",
             "ٱلْحَيَوٰةُ",
@@ -1634,11 +1806,6 @@
             "ٱلْغَرُورُ"
           ],
           "mikro_translit": [
-            "",
-            "",
-            "",
-            "",
-            "",
             "",
             "",
             "",
@@ -1670,7 +1837,7 @@
       },
       "mufrodat": [
         {
-          "arab": "ٱلنَّاسُ",
+          "arab": "ٱلنَّاسُ",
           "terjemahan": "Manusia"
         },
         {
@@ -1678,12 +1845,20 @@
           "terjemahan": "Dan takutlah kamu"
         },
         {
-          "arab": "حَقٌّ",
+          "arab": "وَالِدٌ",
+          "terjemahan": "Orang tua"
+        },
+        {
+          "arab": "وَلَدِهِۦ",
+          "terjemahan": "Anaknya"
+        },
+        {
+          "arab": "حَقٌّۭ",
           "terjemahan": "Benar / pasti"
         },
         {
           "arab": "ٱلْغَرُورُ",
-          "terjemahan": "Yang pandai menipu (setan)"
+          "terjemahan": "Penipu (setan)"
         }
       ],
       "semester": "Genap"
