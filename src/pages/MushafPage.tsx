@@ -167,8 +167,9 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   const [listening, setListening] = useState(false);
   const [tirukanActive, setTirukanActive] = useState(false);
   const [tirukanRangeIdx, setTirukanRangeIdx] = useState(0);
+  const [tirukanUseMic, setTirukanUseMic] = useState(false);
   const [threshold, setThreshold] = useState(0.6);
-  const [maxRepeat, setMaxRepeat] = useState(3);
+  const [maxRepeat, setMaxRepeat] = useState(1);
   const [helpedCount, setHelpedCount] = useState(0);
   const [liveMsg, setLiveMsg] = useState('');
 
@@ -182,6 +183,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   const [pickingAyahKey, setPickingAyahKey] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const activeWordRef = useRef<HTMLButtonElement | null>(null);
   const recRef = useRef<BrowserSpeechRecognition | null>(null);
   const tilawaMicRef = useRef<TilawaMicrophone | null>(null);
   const tilawaSessionRef = useRef<TilawaSession | null>(null);
@@ -265,6 +267,12 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   useEffect(() => {
     posRef.current = pos;
   }, [pos]);
+
+  useEffect(() => {
+    if ((listening || tirukanActive || playingAyahKey !== null) && activeWordRef.current) {
+      activeWordRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [pos, playingAyahKey, listening, tirukanActive]);
 
   const stopAll = () => {
     runIdRef.current++;
@@ -878,8 +886,8 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
         }, 4000);
       };
 
-      if (skipSpeech || !speechSupported) {
-        scheduleTimedFallback('Mode jeda otomatis aktif.');
+      if (skipSpeech || !tirukanUseMic || !speechSupported) {
+        scheduleTimedFallback('Jeda menirukan.');
         return;
       }
 
@@ -1036,9 +1044,14 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
       const isDone =
         (practiceMode === 'hafalan' || practiceMode === 'tirukan') && gIdx < pos;
 
+      const isAutoScrollTarget =
+        isCurrentTarget ||
+        (playingAyahKey === `${item.surahNumber}:${item.numberInSurah}` && wIdx === 0);
+
       nodes.push(
         <button
           key={wIdx}
+          ref={isAutoScrollTarget ? activeWordRef : undefined}
           type="button"
           onClick={() => {
             if (!isHafalanHidden) playWordAudio(item.surahNumber, item.numberInSurah, wIdx);
@@ -1073,7 +1086,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   };
 
   return (
-    <div className="space-y-4 pb-28">
+    <div className={`space-y-4 ${practiceMode !== 'tilawah' ? 'pb-48' : 'pb-28'}`}>
       {/* 4 Mode Terpadu di Mushaf */}
       <div
         role="tablist"
@@ -1429,9 +1442,21 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
 
               {practiceMode === 'tirukan' && (
                 <>
+                  <select
+                    aria-label="Cara lanjut ayat saat menirukan"
+                    value={tirukanUseMic ? 'mic' : 'timed'}
+                    disabled={tirukanActive}
+                    onChange={(e) => setTirukanUseMic(e.target.value === 'mic')}
+                    className="min-h-[44px] rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-2.5 text-xs font-semibold text-[#4EE6A8]"
+                  >
+                    <option value="timed">Jeda Otomatis 4 dtk (Tanpa Mic)</option>
+                    <option value="mic">Tunggu Bacaan Mic</option>
+                  </select>
                   <button
                     type="button"
-                    onClick={() => (tirukanActive ? stopAll() : runTirukanStep(0, 1))}
+                    onClick={() =>
+                      tirukanActive ? stopAll() : runTirukanStep(0, 1, !tirukanUseMic)
+                    }
                     className={`flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-xs font-extrabold ${
                       tirukanActive
                         ? 'bg-[#FF7A6B] text-[#0B1528]'
@@ -1444,7 +1469,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
                   {tirukanActive && tirukanRangeIdx + 1 < ayahRanges.length && (
                     <button
                       type="button"
-                      onClick={() => runTirukanStep(tirukanRangeIdx + 1, 1)}
+                      onClick={() => runTirukanStep(tirukanRangeIdx + 1, 1, !tirukanUseMic)}
                       className="flex min-h-[44px] items-center gap-1 rounded-[12px] border border-[#FFC928]/50 bg-[#0B1528] px-3 text-xs font-bold text-[#FFC928]"
                     >
                       <span>Lewati →</span>
@@ -1812,6 +1837,106 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {/* Bar Kontrol Melayang di Bawah agar tombol selalu terjangkau tanpa scroll ke atas */}
+      {practiceMode !== 'tilawah' && (
+        <div className="fixed bottom-[68px] left-0 right-0 z-20 px-3 pb-[env(safe-area-inset-bottom)]">
+          <div className="mx-auto max-w-3xl rounded-[18px] border border-[#FFC928]/40 bg-[#111E36]/95 px-3.5 py-2.5 shadow-2xl backdrop-blur-md">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 flex-1 truncate text-xs font-medium text-[#B8C2D6]">
+                {liveMsg || 'Siap berlatih di halaman ini.'}
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                {practiceMode === 'hafalan' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (pos < flatWords.length) {
+                          const next = pos + 1;
+                          setPos(next);
+                          posRef.current = next;
+                          setHelpedCount((c) => c + 1);
+                        }
+                      }}
+                      disabled={pos >= flatWords.length}
+                      className="flex min-h-[40px] items-center gap-1 rounded-[12px] border border-[#4EE6A8]/60 bg-[#4EE6A8]/15 px-3 text-xs font-bold text-[#4EE6A8] disabled:opacity-40"
+                    >
+                      <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Bantu</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={tilawaLoading}
+                      onClick={() => {
+                        if (hafalanEngine === 'tilawa') {
+                          if (listening) stopTilawaHafalan();
+                          else startTilawaHafalan();
+                        } else {
+                          if (listening) stopAll();
+                          else startSpeechTracking();
+                        }
+                      }}
+                      className={`flex min-h-[40px] items-center gap-1.5 rounded-[12px] px-3.5 text-xs font-extrabold ${
+                        listening
+                          ? 'animate-pulse bg-[#FF7A6B] text-[#0B1528]'
+                          : 'bg-[#FFC928] text-[#0B1528]'
+                      } disabled:opacity-60`}
+                    >
+                      <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{listening ? 'Hentikan' : 'Mulai'}</span>
+                    </button>
+                  </>
+                )}
+
+                {practiceMode === 'tirukan' && (
+                  <>
+                    {tirukanActive && tirukanRangeIdx + 1 < ayahRanges.length && (
+                      <button
+                        type="button"
+                        onClick={() => runTirukanStep(tirukanRangeIdx + 1, 1, !tirukanUseMic)}
+                        className="flex min-h-[40px] items-center rounded-[12px] border border-[#FFC928]/60 bg-[#0B1528] px-3 text-xs font-bold text-[#FFC928]"
+                      >
+                        Lewati →
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        tirukanActive ? stopAll() : runTirukanStep(0, 1, !tirukanUseMic)
+                      }
+                      className={`flex min-h-[40px] items-center gap-1.5 rounded-[12px] px-3.5 text-xs font-extrabold ${
+                        tirukanActive
+                          ? 'bg-[#FF7A6B] text-[#0B1528]'
+                          : 'bg-[#FFC928] text-[#0B1528]'
+                      }`}
+                    >
+                      {tirukanActive ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                      <span>{tirukanActive ? 'Hentikan' : 'Mulai'}</span>
+                    </button>
+                  </>
+                )}
+
+                {practiceMode === 'rekam' && (
+                  <button
+                    type="button"
+                    onClick={toggleRecording}
+                    className={`flex min-h-[40px] items-center gap-1.5 rounded-[12px] px-3.5 text-xs font-extrabold ${
+                      recording
+                        ? 'animate-pulse bg-[#FF7A6B] text-[#0B1528]'
+                        : 'bg-[#FFC928] text-[#0B1528]'
+                    }`}
+                  >
+                    {recording ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
+                    <span>{recording ? `Stop (${recordSeconds}d)` : 'Rekam'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
