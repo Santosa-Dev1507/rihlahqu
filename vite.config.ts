@@ -13,6 +13,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
+        globIgnores: ['**/*.wasm'],
       },
       includeAssets: ['splash_compressed.jpg', 'bg_game.jpg'],
       manifest: {

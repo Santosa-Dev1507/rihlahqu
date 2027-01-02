@@ -8,11 +8,13 @@ import {
   RotateCcw,
   Map,
 } from 'lucide-react';
-import type { StudentProfile, TajwidData } from '../types/quran';
+import type { AssessmentSession, StudentProfile, TajwidData } from '../types/quran';
 import { recordStudyDay, saveStopStars } from '../services/storage';
+import { syncTajwidResult } from '../services/sheetSync';
 
 interface DetektifTajwidGameProps {
   profile: StudentProfile;
+  session: AssessmentSession;
   tajwidMap: Record<string, TajwidData>;
   initialTopicKey: string | null;
   onAddPoints: (pts: number) => void;
@@ -22,6 +24,7 @@ interface DetektifTajwidGameProps {
 
 export function DetektifTajwidGame({
   profile,
+  session,
   tajwidMap,
   initialTopicKey,
   onAddPoints,
@@ -67,6 +70,14 @@ export function DetektifTajwidGame({
       const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1;
       saveStopStars(profile.name, 'tajwid', selectedKey, stars);
       recordStudyDay(profile.name);
+      void syncTajwidResult(profile, session, {
+        topik: topic.topik,
+        semester: topic.semester || 'Gasal',
+        benar: correctCount,
+        totalSoal: topic.soal.length,
+        skor: correctCount * 15,
+        bintang: stars,
+      });
       onStarsUpdated();
       setFinished(true);
     }

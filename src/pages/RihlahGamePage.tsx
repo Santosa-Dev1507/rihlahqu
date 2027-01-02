@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, CheckCircle2, RotateCcw, ArrowRight, Sparkles } from 'lucide-react';
-import type { StudentProfile, VerseData } from '../types/quran';
+import type { AssessmentSession, StudentProfile, VerseData } from '../types/quran';
 import { getEveryAyahUrl } from '../services/audio';
 import { recordMistake, recordStudyDay, saveLastPlayed, saveStopStars } from '../services/storage';
+import { syncRihlahResult } from '../services/sheetSync';
 
 interface RihlahGamePageProps {
   profile: StudentProfile;
+  session: AssessmentSession;
   verses: Record<string, VerseData>;
   initialVerseKey: string | null;
   showLatin: boolean;
@@ -46,14 +48,16 @@ interface MatchPair {
 
 export function RihlahGamePage({
   profile,
+  session,
   verses,
   initialVerseKey,
   showLatin: initialLatin,
   showArti: initialArti,
   onAddPoints,
 }: RihlahGamePageProps) {
-  const [showLatin, setShowLatin] = useState(initialLatin);
-  const [showArti, setShowArti] = useState(initialArti);
+  const isPenilaian = session.mode === 'penilaian';
+  const [showLatin, setShowLatin] = useState(isPenilaian ? false : initialLatin);
+  const [showArti, setShowArti] = useState(isPenilaian ? false : initialArti);
   const [selectedKey, setSelectedKey] = useState<string>(
     initialVerseKey && verses[initialVerseKey] ? initialVerseKey : ''
   );
@@ -225,6 +229,13 @@ export function RihlahGamePage({
     if (!v.level3 || v.level3.kosongkan.length === 0) {
       const stars = wrongCount === 0 ? 3 : wrongCount <= 3 ? 2 : 1;
       saveStopStars(profile.name, 'rihlah', selectedKey, stars);
+      void syncRihlahResult(profile, session, {
+        ayat: v.nama,
+        semester: v.semester || 'Gasal',
+        skor: sessionPoints,
+        bintang: stars,
+        salah: wrongCount,
+      });
       setStage('recap');
       return;
     }
@@ -331,6 +342,13 @@ export function RihlahGamePage({
         awardPoints(100);
         const stars = wrongCount === 0 ? 3 : wrongCount <= 3 ? 2 : 1;
         saveStopStars(profile.name, 'rihlah', selectedKey, stars);
+        void syncRihlahResult(profile, session, {
+          ayat: verse.nama,
+          semester: verse.semester || 'Gasal',
+          skor: sessionPoints + 100,
+          bintang: stars,
+          salah: wrongCount,
+        });
         setFeedback({ text: 'Alhamdulillah, semua bagian ayat sudah lengkap.', type: 'ok' });
         setTimeout(() => setStage('recap'), 900);
       } else {
@@ -427,30 +445,34 @@ export function RihlahGamePage({
               Baca Utuh · {verse.nama}
             </span>
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowLatin((v) => !v)}
-                aria-pressed={showLatin}
-                className={`min-h-[40px] rounded-xl border px-3 text-xs font-bold ${
-                  showLatin
-                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                    : 'border-white/15 bg-[#0a1628] text-slate-300'
-                }`}
-              >
-                Latin
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowArti((v) => !v)}
-                aria-pressed={showArti}
-                className={`min-h-[40px] rounded-xl border px-3 text-xs font-bold ${
-                  showArti
-                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                    : 'border-white/15 bg-[#0a1628] text-slate-300'
-                }`}
-              >
-                Arti
-              </button>
+              {!isPenilaian && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowLatin((v) => !v)}
+                    aria-pressed={showLatin}
+                    className={`min-h-[40px] rounded-xl border px-3 text-xs font-bold ${
+                      showLatin
+                        ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                        : 'border-white/15 bg-[#0a1628] text-slate-300'
+                    }`}
+                  >
+                    Latin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowArti((v) => !v)}
+                    aria-pressed={showArti}
+                    className={`min-h-[40px] rounded-xl border px-3 text-xs font-bold ${
+                      showArti
+                        ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                        : 'border-white/15 bg-[#0a1628] text-slate-300'
+                    }`}
+                  >
+                    Arti
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => playAudio(verse, true)}

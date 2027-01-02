@@ -19,7 +19,9 @@
     "vite-plugin-pwa": "^2.0.0"
   },
   "dependencies": {
+    "@tilawa/core": "^3.2.0",
     "lucide-react": "^1.96.0",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

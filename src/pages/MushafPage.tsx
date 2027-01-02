@@ -31,7 +31,7 @@ import type {
   VerseData,
 } from '../types/quran';
 import { QARI_OPTIONS, getEveryAyahUrl, getWordAudioUrl } from '../services/audio';
-import { parseTajweedWords, type TajwidSegment } from '../services/tajwid';
+import { parseTajweedWords, normArabic, type TajwidSegment } from '../services/tajwid';
 import {
   alignSpokenWords,
   getSpeechRecognitionCtor,
@@ -39,7 +39,17 @@ import {
   type BrowserSpeechRecognition,
 } from '../services/speechMatcher';
 import { getBookmarks, removeBookmark, toggleBookmark } from '../services/storage';
+import { syncSetoranResult } from '../services/sheetSync';
 import { useWakeLock } from '../hooks/useWakeLock';
+import {
+  deriveTilawaStatus,
+  formatTilawaMistake,
+  getTilawaInstance,
+  prepareTilawaMic,
+  type Microphone as TilawaMicrophone,
+  type TilawaCheckerEvent,
+  type TilawaSession,
+} from '../services/tilawaEngine';
 
 interface SurahMeta {
   number: number;
@@ -107,7 +117,16 @@ const SENSITIVITY_OPTIONS = [
 
 function stripBismillah(arab: string, surahNum: number, ayahNum: number): string {
   if (surahNum !== 1 && surahNum !== 9 && ayahNum === 1) {
-    return arab.replace(/^بِسْمِ\s+ٱ?للَّهِ\s+ٱ?لرَّحْمَٰنِ\s+ٱ?لرَّحِيمِ\s*/u, '');
+    const tokens = arab.trim().split(/\s+/);
+    if (
+      tokens.length > 4 &&
+      normArabic(tokens[0]) === 'بسم' &&
+      normArabic(tokens[1]) === 'الله' &&
+      normArabic(tokens[2]) === 'الرحمن' &&
+      normArabic(tokens[3]) === 'الرحيم'
+    ) {
+      return tokens.slice(4).join(' ');
+    }
   }
   return arab;
 }
@@ -116,6 +135,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   const isSekolah = (profile.mode || 'sekolah') === 'sekolah';
   const studentGrade = profile.classNum.charAt(0);
 
+  const [controlsOpen, setControlsOpen] = useState(false);
   const [practiceMode, setPracticeMode] = useState<MushafPracticeMode>('tilawah');
   const [viewMode, setViewMode] = useState<MushafViewMode>('page');
   const [showArtiLocal, setShowArtiLocal] = useState(true);
@@ -138,6 +158,10 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   const [audioNotice, setAudioNotice] = useState('');
 
   // State Hafalan & Tirukan Qari per halaman
+  const [hafalanEngine, setHafalanEngine] = useState<'tilawa' | 'browser'>('browser');
+  const [tilawaLoading, setTilawaLoading] = useState(false);
+  const [tilawaProgressPct, setTilawaProgressPct] = useState(0);
+  const [tilawaMistakes, setTilawaMistakes] = useState<TilawaCheckerEvent[]>([]);
   const [pos, setPos] = useState(0);
   const [peekAll, setPeekAll] = useState(false);
   const [listening, setListening] = useState(false);
@@ -159,6 +183,8 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recRef = useRef<BrowserSpeechRecognition | null>(null);
+  const tilawaMicRef = useRef<TilawaMicrophone | null>(null);
+  const tilawaSessionRef = useRef<TilawaSession | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<number | null>(null);
@@ -203,16 +229,19 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
           ? item.tajwidWords.length
           : rawList.length;
 
+      let cleanWordIdx = 0;
       for (let i = 0; i < count; i++) {
         const segs = item.tajwidWords?.[i] || null;
         const rawText = segs ? segs.map((s) => s.text).join('') : rawList[i] || '';
+        const normTokens = tokenizeForMatching(rawText);
+        const mappedIdx = normTokens.length > 0 ? cleanWordIdx++ : -1;
         words.push({
           globalIdx: words.length,
           surahNumber: item.surahNumber,
           ayahNumber: item.numberInSurah,
-          wordIdxInAyah: i,
+          wordIdxInAyah: mappedIdx,
           rawText,
-          normTokens: tokenizeForMatching(rawText),
+          normTokens,
           tajwidSegs: segs,
         });
       }
@@ -229,7 +258,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   }, [ayahs]);
 
   const targetNormWords = useMemo(
-    () => flatWords.map((w) => w.normTokens[0] || '').filter(Boolean),
+    () => flatWords.map((w) => w.normTokens[0] || ''),
     [flatWords]
   );
 
@@ -249,6 +278,20 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
       recRef.current = null;
       try {
         r.abort();
+      } catch {
+        // ignore
+      }
+    }
+    if (tilawaMicRef.current) {
+      const mic = tilawaMicRef.current;
+      tilawaMicRef.current = null;
+      mic.stop().catch(() => {});
+    }
+    if (tilawaSessionRef.current) {
+      const sess = tilawaSessionRef.current;
+      tilawaSessionRef.current = null;
+      try {
+        sess.dispose();
       } catch {
         // ignore
       }
@@ -297,6 +340,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
     posRef.current = 0;
     setHelpedCount(0);
     setPeekAll(false);
+    setTilawaMistakes([]);
     const m = nextMode || practiceMode;
     setLiveMsg(
       m === 'hafalan'
@@ -567,6 +611,127 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
     audio.play().catch(() => setPlayingWord(null));
   };
 
+  const startTilawaHafalan = async () => {
+    if (ayahRanges.length === 0) return;
+    stopAll();
+    setTilawaMistakes([]);
+    setTilawaLoading(true);
+    setTilawaProgressPct(0);
+    setLiveMsg('Mempersiapkan mesin koreksi bacaan Al-Qur\'an (unduh sekali saja, lalu bisa offline)...');
+
+    const prepared = prepareTilawaMic();
+    const myRun = ++runIdRef.current;
+
+    try {
+      const tilawa = await getTilawaInstance((p) => {
+        if (myRun !== runIdRef.current) return;
+        setTilawaProgressPct(Math.round(p.fraction * 100));
+      });
+
+      if (myRun !== runIdRef.current) {
+        prepared.release();
+        return;
+      }
+
+      const firstRange = ayahRanges[0];
+      const lastRange = ayahRanges[ayahRanges.length - 1];
+      const session = tilawa.startMemorization(
+        {
+          from: { surah: firstRange.surahNumber, ayah: firstRange.ayahNumber },
+          to: { surah: lastRange.surahNumber, ayah: lastRange.ayahNumber },
+        },
+        {
+          pronunciation: true,
+          confirm: { after: 'next-word' },
+        }
+      );
+      tilawaSessionRef.current = session;
+
+      session.subscribe((ev) => {
+        if (myRun !== runIdRef.current) return;
+        if (ev.type === 'position') {
+          const w = ev.observed[0]?.word || ev.observed[0]?.span?.end;
+          if (w) {
+            const matchIdx = flatWords.findIndex(
+              (fw) =>
+                fw.surahNumber === w.surah &&
+                fw.ayahNumber === w.ayah &&
+                fw.wordIdxInAyah >= 0 &&
+                fw.wordIdxInAyah + 1 === w.word
+            );
+            if (matchIdx >= 0) {
+              const nextPos = Math.max(posRef.current, matchIdx + 1);
+              setPos(nextPos);
+              posRef.current = nextPos;
+              setLiveMsg(
+                nextPos >= flatWords.length
+                  ? 'Alhamdulillah, seluruh halaman sudah terbaca!'
+                  : `Membaca ${w.surah}:${w.ayah} kata ke-${w.word}...`
+              );
+            }
+          }
+        } else if (ev.type === 'checker' && ev.state === 'confirmed') {
+          setTilawaMistakes((prev) =>
+            prev.some((m) => m.id === ev.id) ? prev : [...prev, ev]
+          );
+        }
+      });
+
+      const mic = await tilawa.listen(session, {
+        prepared,
+        onError: (err) => {
+          if (myRun !== runIdRef.current) return;
+          setListening(false);
+          setLiveMsg(
+            err instanceof Error
+              ? `Mikrofon berhenti: ${err.message}`
+              : 'Koreksi suara berhenti.'
+          );
+        },
+      });
+
+      if (myRun !== runIdRef.current) {
+        await mic.stop();
+        session.dispose();
+        return;
+      }
+
+      tilawaMicRef.current = mic;
+      setTilawaLoading(false);
+      setListening(true);
+      setLiveMsg('Tilawa aktif: silakan baca ayat dengan tartil. Kesalahan kata & tajwid akan dicatat.');
+    } catch (err) {
+      prepared.release();
+      setTilawaLoading(false);
+      setListening(false);
+      const msg = err instanceof Error ? err.message : 'Gagal memuat mesin Tilawa.';
+      setLiveMsg(`Tidak dapat menjalankan Tilawa (${msg}). Kamu bisa beralih ke mode Pelacak Cepat atau Rekam.`);
+    }
+  };
+
+  const stopTilawaHafalan = async () => {
+    const mic = tilawaMicRef.current;
+    const session = tilawaSessionRef.current;
+    tilawaMicRef.current = null;
+    tilawaSessionRef.current = null;
+    setListening(false);
+    setTilawaLoading(false);
+    if (mic) {
+      try {
+        await mic.stop();
+      } catch {
+        // ignore
+      }
+    }
+    if (session) {
+      const confirmed = session.mistakes();
+      setTilawaMistakes(confirmed);
+      const status = deriveTilawaStatus(confirmed);
+      setLiveMsg(`Sesi selesai · Status awal: ${status} (${confirmed.length} catatan).`);
+      session.dispose();
+    }
+  };
+
   const startSpeechTracking = (
     endIdx = targetNormWords.length,
     onDone?: (finalPos: number, speechError?: string) => void,
@@ -628,12 +793,12 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
       if (e.error === 'no-speech' || e.error === 'aborted') return;
       errorHandled = true;
       setListening(false);
-      setLiveMsg(
+      const errMsg =
         e.error === 'not-allowed'
           ? 'Izin mikrofon ditolak. Aktifkan izin mikrofon di browser.'
-          : `Pelacak suara tidak tersedia (${e.error}).`
-      );
-      onDone?.(posRef.current, e.error);
+          : `Pengenalan suara tidak terhubung internet (${e.error}).`;
+      setLiveMsg(errMsg);
+      onDone?.(posRef.current, errMsg);
     };
 
     r.onend = () => {
@@ -786,10 +951,23 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
   };
 
   const shareSetoranWhatsApp = () => {
-    const surahInfo = ayahs[0] ? `${ayahs[0].surahEnglishName} (Hal. ${pageNum})` : `Halaman ${pageNum}`;
+    const surahName = ayahs[0] ? ayahs[0].surahEnglishName : `Surah ${surah}`;
+    const surahInfo = `${surahName} (Hal. ${pageNum})`;
+    void syncSetoranResult(profile, {
+      halaman: pageNum,
+      surah: surahName,
+      modeSetoran: practiceMode,
+      kataTerbuka: Math.min(pos, flatWords.length),
+      totalKata: flatWords.length,
+      dibantu: helpedCount,
+      status:
+        hafalanEngine === 'tilawa'
+          ? deriveTilawaStatus(tilawaMistakes)
+          : 'Latihan Mandiri',
+    });
     const text =
       `*Catatan Setoran Mushaf RihlahQu*%0A` +
-      `• Nama: ${encodeURIComponent(profile.name)}${isSekolah ? ` (Kelas ${encodeURIComponent(profile.classNum)})` : ''}%0A` +
+      `• Nama: ${encodeURIComponent(profile.name)}${isSekolah ? ` (Kelas ${encodeURIComponent(profile.classNum)}${profile.absentNum ? ` Abs. ${encodeURIComponent(profile.absentNum)}` : ''})` : ''}%0A` +
       `• Halaman: ${encodeURIComponent(surahInfo)}%0A` +
       `• Mode: ${practiceMode}%0A` +
       `• Progres kata terbuka: ${Math.min(pos, flatWords.length)}/${flatWords.length} (dibantu ${helpedCount})`;
@@ -852,6 +1030,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
           onClick={() => {
             if (!isHafalanHidden) playWordAudio(item.surahNumber, item.numberInSurah, wIdx);
           }}
+          aria-label={isHafalanHidden ? 'Kata tersembunyi' : undefined}
           title={isHafalanHidden ? 'Kata tersembunyi' : 'Ketuk untuk mendengar pelafalan kata ini'}
           className={`mx-[2px] inline rounded-md px-[2px] transition ${
             audioActive
@@ -886,7 +1065,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
       <div
         role="tablist"
         aria-label="Mode Mushaf"
-        className="grid grid-cols-4 gap-1.5 rounded-[18px] border border-[#2A3550] bg-[#111E36] p-1.5"
+        className="grid grid-cols-4 gap-2 rounded-[18px] border border-[#2A3550] bg-[#111E36] p-1.5"
       >
         {(
           [
@@ -934,7 +1113,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
                   setSurah(v.surah);
                   handleJumpBySurah(v.surah, v.ayah);
                 }}
-                className="min-h-[34px] rounded-full border border-[#FFC928]/40 bg-[#0B1528] px-3 text-xs font-bold text-white hover:border-[#FFC928] hover:text-[#FFC928]"
+                className="min-h-[40px] rounded-full border border-[#FFC928]/40 bg-[#0B1528] px-3.5 text-xs font-bold text-white hover:border-[#FFC928] hover:text-[#FFC928]"
               >
                 {v.nama}
               </button>
@@ -943,17 +1122,44 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
         </div>
       )}
 
-      {/* Header Kontrol Mushaf */}
-      <div className="rounded-[20px] border border-[#2A3550] bg-[#111E36] p-4 sm:p-5">
+      {/* Header Kontrol Mushaf (Ringkas & Bisa Dibuka-Tutup) */}
+      <div className="rounded-[20px] border border-[#2A3550] bg-[#111E36] p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setControlsOpen((v) => !v)}
+            aria-expanded={controlsOpen}
+            className="flex min-h-[44px] flex-1 items-center justify-between gap-2 rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-3.5 text-left text-xs font-bold text-white hover:border-[#FFC928]/60"
+          >
+            <span className="truncate">
+              {ayahs[0] ? `${ayahs[0].surahNumber}. ${ayahs[0].surahEnglishName}` : '1. Al-Faatiha'} · Hal. {pageNum}
+            </span>
+            <span className="shrink-0 text-[#FFC928]">
+              {controlsOpen ? 'Tutup ▲' : 'Pilih Surah / Qari ▾'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setBookmarkPanelOpen((v) => !v)}
+            aria-expanded={bookmarkPanelOpen}
+            aria-label={`Buka daftar bookmark (${bookmarks.length} tersimpan)`}
+            className="interactive-card flex min-h-[44px] items-center gap-1.5 rounded-[12px] border border-[#FFC928]/40 bg-[#FFC928]/15 px-3.5 text-xs font-bold text-[#FFC928]"
+          >
+            <Bookmark className="h-4 w-4" aria-hidden="true" />
+            <span>{bookmarks.length}</span>
+          </button>
+        </div>
+
+        {controlsOpen && (
+          <div className="mt-3 space-y-3 border-t border-[#2A3550] pt-3">
             {practiceMode === 'tilawah' && (
-              <div className="flex rounded-[12px] border border-[#2A3550] bg-[#0B1528] p-1">
+              <div className="inline-flex rounded-[12px] border border-[#2A3550] bg-[#0B1528] p-1">
                 <button
                   type="button"
                   onClick={() => handleViewModeChange('page')}
                   aria-pressed={viewMode === 'page'}
-                  className={`flex min-h-[36px] items-center gap-1.5 rounded-[9px] px-3 text-xs font-bold transition ${
+                  className={`flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-3 text-xs font-bold transition ${
                     viewMode === 'page'
                       ? 'bg-[#FFC928] text-[#0B1528]'
                       : 'text-[#B8C2D6] hover:text-white'
@@ -966,7 +1172,7 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
                   type="button"
                   onClick={() => handleViewModeChange('ayah')}
                   aria-pressed={viewMode === 'ayah'}
-                  className={`flex min-h-[36px] items-center gap-1.5 rounded-[9px] px-3 text-xs font-bold transition ${
+                  className={`flex min-h-[40px] items-center gap-1.5 rounded-[9px] px-3 text-xs font-bold transition ${
                     viewMode === 'ayah'
                       ? 'bg-[#FFC928] text-[#0B1528]'
                       : 'text-[#B8C2D6] hover:text-white'
@@ -977,18 +1183,6 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
                 </button>
               </div>
             )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setBookmarkPanelOpen((v) => !v)}
-            aria-expanded={bookmarkPanelOpen}
-            className="interactive-card flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[#FFC928]/40 bg-[#FFC928]/15 px-3 text-xs font-bold text-[#FFC928]"
-          >
-            <Bookmark className="h-4 w-4" aria-hidden="true" />
-            <span>Bookmark ({bookmarks.length})</span>
-          </button>
-        </div>
 
         {/* Pencarian & Pilih Surah / Halaman */}
         <div className="mt-3 grid gap-2.5 sm:grid-cols-12">
@@ -1143,6 +1337,8 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
             <span>Warna Tajwid: {tajwidOn ? 'Aktif' : 'Mati'}</span>
           </button>
         </div>
+          </div>
+        )}
 
         {/* Panel Kontrol Khusus Hafalan / Tirukan / Rekam */}
         {practiceMode !== 'tilawah' && (
@@ -1150,17 +1346,46 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
             <div className="flex flex-wrap items-center gap-2">
               {practiceMode === 'hafalan' && (
                 <>
+                  <select
+                    aria-label="Pilih mesin pengenalan bacaan"
+                    value={hafalanEngine}
+                    disabled={listening || tilawaLoading}
+                    onChange={(e) => setHafalanEngine(e.target.value as 'tilawa' | 'browser')}
+                    className="min-h-[44px] rounded-[12px] border border-[#2A3550] bg-[#0B1528] px-2.5 text-xs font-semibold text-[#4EE6A8]"
+                  >
+                    <option value="tilawa">Tilawa v6 (Koreksi Tajwid Offline)</option>
+                    <option value="browser">Pelacak Kata Cepat (Browser)</option>
+                  </select>
+
                   <button
                     type="button"
-                    onClick={() => (listening ? stopAll() : startSpeechTracking())}
+                    disabled={tilawaLoading}
+                    onClick={() => {
+                      if (hafalanEngine === 'tilawa') {
+                        if (listening) stopTilawaHafalan();
+                        else startTilawaHafalan();
+                      } else {
+                        if (listening) stopAll();
+                        else startSpeechTracking();
+                      }
+                    }}
                     className={`flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-4 text-xs font-extrabold ${
                       listening
                         ? 'animate-pulse bg-[#FF7A6B] text-[#0B1528]'
                         : 'bg-[#FFC928] text-[#0B1528]'
-                    }`}
+                    } disabled:opacity-60`}
                   >
-                    <Mic className="h-4 w-4" aria-hidden="true" />
-                    <span>{listening ? 'Hentikan' : 'Mulai Baca Hafalan'}</span>
+                    {tilawaLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        <span>Memuat ({tilawaProgressPct}%)</span>
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="h-4 w-4" aria-hidden="true" />
+                        <span>{listening ? 'Selesai & Cek' : 'Mulai Baca Hafalan'}</span>
+                      </>
+                    )}
                   </button>
                   <button
                     type="button"
@@ -1302,6 +1527,22 @@ export function MushafPage({ profile, verses }: MushafPageProps) {
               >
                 {liveMsg}
               </p>
+            )}
+
+            {practiceMode === 'hafalan' && hafalanEngine === 'tilawa' && tilawaMistakes.length > 0 && (
+              <div className="space-y-2 rounded-[14px] border border-[#FF7A6B]/40 bg-[#0B1528] p-3.5 text-xs">
+                <div className="font-bold text-[#FF7A6B]">
+                  Catatan Koreksi Tilawa ({deriveTilawaStatus(tilawaMistakes)} · {tilawaMistakes.length} temuan):
+                </div>
+                <ul className="space-y-1 text-[#B8C2D6]">
+                  {tilawaMistakes.slice(0, 8).map((m) => (
+                    <li key={m.id}>
+                      • Ayat {m.location.ayah} (kata ke-{m.location.word}):{' '}
+                      <strong className="text-white">{formatTilawaMistake(m)}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </div>
         )}

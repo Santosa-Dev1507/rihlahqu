@@ -46,18 +46,21 @@ export function alignSpokenWords(
 ): number {
   let i = startPos;
   for (let k = 0; k < said.length && i < targetWords.length; k++) {
+    while (i < targetWords.length && !targetWords[i]) i++;
+    if (i >= targetWords.length) break;
     const w = said[k];
     if (similarity(w, targetWords[i]) >= threshold) {
       i++;
     } else if (k + 1 < said.length && similarity(w + said[k + 1], targetWords[i]) >= threshold) {
       i++;
       k++;
-    } else if (i + 1 < targetWords.length && similarity(w, targetWords[i] + targetWords[i + 1]) >= threshold) {
+    } else if (i + 1 < targetWords.length && targetWords[i + 1] && similarity(w, targetWords[i] + targetWords[i + 1]) >= threshold) {
       i += 2;
     } else if (onMismatch) {
       onMismatch(i, w);
     }
   }
+  while (i < targetWords.length && !targetWords[i]) i++;
   return i;
 }
 

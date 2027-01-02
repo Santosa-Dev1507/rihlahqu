@@ -15,6 +15,15 @@ export function hasSavedActiveProfile(): boolean {
   }
 }
 
+export function getStudentKey(profile: Pick<StudentProfile, 'name' | 'classNum' | 'absentNum' | 'mode'>): string {
+  if ((profile.mode || 'sekolah') === 'mandiri') {
+    return `mandiri_${profile.name.trim().toLowerCase() || 'tamu'}`;
+  }
+  const abs = (profile.absentNum || '').trim();
+  if (abs) return `${profile.classNum.trim().toUpperCase()}|${abs}`;
+  return `${profile.classNum.trim().toUpperCase()}|${profile.name.trim().toLowerCase()}`;
+}
+
 export function getActiveProfile(): StudentProfile {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
@@ -22,18 +31,20 @@ export function getActiveProfile(): StudentProfile {
       const parsed = JSON.parse(raw) as StudentProfile;
       return {
         ...parsed,
+        absentNum: parsed.absentNum || '',
         mode: parsed.mode || 'sekolah',
       };
     }
   } catch {
     // ignore parse errors
   }
-  return { name: 'Tamu', classNum: '7A', points: 0, mode: 'sekolah' };
+  return { name: 'Tamu', classNum: '7A', absentNum: '', points: 0, mode: 'sekolah' };
 }
 
 export function saveActiveProfile(profile: StudentProfile): void {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-  const list = getSavedProfiles().filter((p) => p.name !== profile.name);
+  const key = getStudentKey(profile);
+  const list = getSavedProfiles().filter((p) => getStudentKey(p) !== key);
   list.unshift(profile);
   localStorage.setItem(PROFILES_LIST_KEY, JSON.stringify(list.slice(0, 8)));
 }
@@ -160,4 +171,14 @@ export function saveStopStars(
   map[key] = Math.max(map[key] || 0, Math.min(3, Math.max(1, stars)));
   localStorage.setItem(`${STARS_PREFIX}${profileName}`, JSON.stringify(map));
   return map;
+}
+
+export function mergeStarProgress(profileName: string, serverStars: StarProgressMap): StarProgressMap {
+  const local = getStarProgress(profileName);
+  const merged: StarProgressMap = { ...local };
+  for (const [k, v] of Object.entries(serverStars)) {
+    merged[k] = Math.max(merged[k] || 0, Number(v) || 0);
+  }
+  localStorage.setItem(`${STARS_PREFIX}${profileName}`, JSON.stringify(merged));
+  return merged;
 }

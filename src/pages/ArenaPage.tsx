@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Map, Search } from 'lucide-react';
-import type { StudentProfile, TajwidData, VerseData } from '../types/quran';
+import type { AssessmentSession, StudentProfile, TajwidData, VerseData } from '../types/quran';
 import { getStarProgress } from '../services/storage';
 import { PetaRihlahView } from './PetaRihlahView';
 import { RihlahGamePage } from './RihlahGamePage';
@@ -8,6 +8,7 @@ import { DetektifTajwidGame } from './DetektifTajwidGame';
 
 interface ArenaPageProps {
   profile: StudentProfile;
+  session: AssessmentSession;
   verses: Record<string, VerseData>;
   tajwidMap: Record<string, TajwidData>;
   initialVerseKey: string | null;
@@ -20,6 +21,7 @@ type ArenaSubTab = 'peta' | 'tajwid';
 
 export function ArenaPage({
   profile,
+  session,
   verses,
   tajwidMap,
   initialVerseKey,
@@ -120,6 +122,7 @@ export function ArenaPage({
           <RihlahGamePage
             key={activeVerseKey}
             profile={profile}
+            session={session}
             verses={verses}
             initialVerseKey={activeVerseKey}
             showLatin={showLatin}
@@ -133,6 +136,7 @@ export function ArenaPage({
         <DetektifTajwidGame
           key={topicKey || 'default'}
           profile={profile}
+          session={session}
           tajwidMap={tajwidMap}
           initialTopicKey={topicKey}
           onAddPoints={onAddPoints}

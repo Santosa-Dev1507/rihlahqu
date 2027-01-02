@@ -30,8 +30,16 @@ export interface MushafBookmark {
 export interface StudentProfile {
   name: string;
   classNum: string;
+  absentNum?: string;
   points: number;
   mode?: UserMode;
+}
+
+export type SessionMode = 'latihan' | 'penilaian';
+
+export interface AssessmentSession {
+  mode: SessionMode;
+  kodeSesi: string;
 }
 
 export interface MakroSegment {
