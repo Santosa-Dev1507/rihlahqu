@@ -84,7 +84,7 @@ export function TeacherDashboardModal({ open, onClose }: TeacherDashboardModalPr
 
     if (!getAppsScriptUrl()) {
       if (trimmed !== 'guru2026') {
-        setPinError('PIN Guru salah (default lokal: guru2026).');
+        setPinError('PIN Guru salah.');
         return;
       }
       setPinError('');
@@ -206,7 +206,8 @@ export function TeacherDashboardModal({ open, onClose }: TeacherDashboardModalPr
                     setPinInput(e.target.value);
                     if (pinError) setPinError('');
                   }}
-                  placeholder="Masukkan PIN (default: guru2026)"
+                  placeholder="Masukkan PIN Guru"
+                  autoComplete="off"
                   className="min-h-[48px] w-full rounded-[14px] border border-[#2A3550] bg-[#0B1528] px-3.5 text-sm text-white"
                 />
                 {pinError && (
